@@ -19,7 +19,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { explain, manage, useRoom, type Question, type Snapshot } from './api'
-import { Back, Loading, Modal, Offline, RoomCode, Share, Status, time } from './shared'
+import { Back, LiveCount, Loading, Modal, Offline, RoomCode, Share, Status, time } from './shared'
 import { useStageList } from './useStageList'
 import { SortChips } from './SortChips'
 import { useQuestionMotion } from './useQuestionMotion'
@@ -144,15 +144,15 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
           </a>
         </div>
         <section className="panel stats" aria-label="질문방 통계">
-          {[
+          {([
             ['참여 기기', visitors],
             ['전체 질문', questions.length],
             ['답변 완료', questions.filter((q) => q.answered).length],
             ['공감 수', totalVotes],
-          ].map(([label, n]) => (
+          ] as const).map(([label, n]) => (
             <div key={label}>
               <span>{label}</span>
-              <b>{n}</b>
+              <b><LiveCount value={n} /></b>
             </div>
           ))}
         </section>
@@ -372,7 +372,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
             )}
             {failure && <p className="error">{failure}</p>}
             <div className="row equal">
-              <button className="soft" onClick={cancelDelete}>
+              <button className="soft" data-dismiss>
                 취소
               </button>
               <button

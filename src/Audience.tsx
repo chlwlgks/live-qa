@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  Check,
   CheckCheck,
   Clock3,
   LockKeyhole,
@@ -8,7 +9,7 @@ import {
   ThumbsUp,
 } from 'lucide-react'
 import { explain, useRoom, write, type Question } from './api'
-import { Header, Loading, Offline, RoomCode, Share, Status, time } from './shared'
+import { Header, LiveCount, Loading, Offline, RoomCode, Share, Status, time } from './shared'
 import { SortChips } from './SortChips'
 import { useQuestionMotion } from './useQuestionMotion'
 
@@ -121,7 +122,7 @@ export function Audience({ code }: { code: string }) {
             <div className="row spread">
               <span className="hint">{text.length} / 300</span>
               <button className="primary" disabled={!text.trim() || busy || !!seconds}>
-                <Send />
+                {seconds ? <Check className="success-check" /> : <Send />}
                 {busy ? '등록 중' : seconds ? seconds + '초 후 등록' : '질문 등록'}
               </button>
             </div>
@@ -181,7 +182,7 @@ export function Audience({ code }: { code: string }) {
                   disabled={!room.opened || sending.includes(q.id)}
                 >
                   <ThumbsUp />
-                  {q.votes}
+                  <LiveCount value={q.votes} />
                 </button>
               )}
             </article>

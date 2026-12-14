@@ -878,6 +878,10 @@ select {
 .answered .body {
   color: #5b6474;
 }
+.live-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
 .vote {
   flex: none;
   min-width: 58px;
@@ -1024,7 +1028,7 @@ select {
 .stats div + div {
   border-left: 1px solid var(--line);
 }
-.stats span {
+.stats div > span {
   font-size: 14px;
   color: var(--muted);
 }
@@ -1471,7 +1475,7 @@ select {
     padding: 18px 0;
     margin-top: 20px;
   }
-  .stats span {
+  .stats div > span {
     font-size: 13px;
   }
   .stats b {
@@ -1537,7 +1541,7 @@ select {
   .summary > a {
     padding: 19px;
   }
-  .stats span {
+  .stats div > span {
     font-size: 12px;
   }
 }
@@ -1776,12 +1780,9 @@ select {
   from { scale: 0.95; }
   58% { scale: 1.025; }
 }
-@keyframes open-dialog {
-  from {
-    opacity: 0;
-    scale: 0.975;
-    translate: 0 10px;
-  }
+@keyframes draw-check {
+  from { stroke-dashoffset: 26; }
+  to { stroke-dashoffset: 0; }
 }
 @keyframes nudge {
   25%, 75% { translate: -3px 0; }
@@ -1797,11 +1798,34 @@ select {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .top, .stage-head, .stage-url, dialog[open]::backdrop {
+  .top, .stage-head, .stage-url {
     animation: appear 280ms var(--ease-out);
   }
   dialog[open] {
-    animation: open-dialog 340ms var(--ease-out);
+    transition: opacity 240ms, transform 340ms var(--ease-out);
+  }
+  dialog[open]::backdrop {
+    transition: opacity 260ms;
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.975);
+    }
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  dialog[open][inert], dialog[open][inert]::backdrop {
+    opacity: 0;
+    transition-duration: 160ms;
+  }
+  dialog[open][inert] {
+    transform: translateY(5px) scale(0.985);
+  }
+  .success-check path {
+    stroke-dasharray: 26;
+    animation: draw-check 300ms var(--ease-out);
   }
   .bubbles {
     animation: welcome 640ms var(--ease-out);

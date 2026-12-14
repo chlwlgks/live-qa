@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -19,6 +19,22 @@ export const date = (s: string) =>
   new Date(s).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' })
 export const time = (s: string) =>
   new Date(s).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
+
+export function LiveCount({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const previous = useRef(value)
+  useLayoutEffect(() => {
+    const delta = value - previous.current
+    previous.current = value
+    if (!delta || !ref.current?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const motion = ref.current.animate(
+      [{ transform: `translateY(${delta > 0 ? 4 : -4}px)`, opacity: 0.55 }, { transform: 'none', opacity: 1 }],
+      { duration: 240, easing: 'ease-out' },
+    )
+    return () => motion.cancel()
+  }, [value])
+  return <span className="live-count" ref={ref}>{value}</span>
+}
 
 export function Brand() {
   return (
@@ -57,27 +73,35 @@ export function Modal({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
     return () => el.close()
   }, [])
+  async function dismiss() {
+    const el = ref.current
+    if (!el?.open || el.inert) return
+    el.inert = true
+    const transitions = el.getAnimations?.() ?? []
+    await Promise.allSettled(transitions.map((animation) => animation.finished))
+    if (el.open) close()
+  }
   return (
     <dialog
       ref={ref}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault()
-        close()
+        void dismiss()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (e.target === ref.current || (e.target as Element).closest('[data-dismiss]')) void dismiss()
       }}
     >
       <div className="dialog-inside">
         <div className="row spread">
           <h2>{title}</h2>
-          <button className="circle" onClick={close} aria-label="닫기">
+          <button className="circle" data-dismiss aria-label="닫기">
             <X />
           </button>
         </div>
@@ -156,6 +180,11 @@ export function RoomCode({ code }: { code: string }) {
 export function Share({ room }: { room: Room }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
   const canvas = useRef<HTMLCanvasElement>(null)
   const [png, setPng] = useState('')
   const link = roomUrl(room.code)
@@ -181,7 +210,6 @@ export function Share({ room }: { room: Room }) {
     try {
       await navigator.clipboard.writeText(link)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
     } catch {
       document.querySelector<HTMLInputElement>('#join-url')?.select()
     }
@@ -190,7 +218,10 @@ export function Share({ room }: { room: Room }) {
     <>
       <button
         className="soft small"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setCopied(false)
+          setOpen(true)
+        }}
         aria-label="참여 QR 코드 및 링크 공유"
       >
         <QrCode />
@@ -226,7 +257,7 @@ export function Share({ room }: { room: Room }) {
               QR 저장
             </a>
             <button className="primary" onClick={copy}>
-              {copied ? <Check /> : <Copy />}
+              {copied ? <Check className="success-check" /> : <Copy />}
               {copied ? '복사 완료' : '링크 복사'}
             </button>
           </div>

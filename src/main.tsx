@@ -11,6 +11,15 @@ const Stage = lazy(() => import('./Stage').then((m) => ({ default: m.Stage })))
 function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => {
+    // CSS stops automatically, but an in-flight Web Animation keeps playing.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    function stopMotion() {
+      if (reduced.matches) document.getAnimations?.().forEach((motion) => motion.cancel())
+    }
+    reduced.addEventListener('change', stopMotion)
+    return () => reduced.removeEventListener('change', stopMotion)
+  }, [])
+  useEffect(() => {
     function change() {
       setHash(location.hash)
       window.scrollTo(0, 0)
