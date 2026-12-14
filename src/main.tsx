@@ -1,28 +1,44 @@
-import {lazy,Suspense,useEffect,useState} from 'react'
-import {createRoot} from 'react-dom/client'
-import {Home} from './Home'
-import {Audience} from './Audience'
-import {Loading,Notices} from './shared'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Home } from './Home'
+import { Audience } from './Audience'
+import { Loading, Notices } from './shared'
 import './style.css'
 
-const Admin=lazy(()=>import('./Admin').then(m=>({default:m.Admin})))
-const Stage=lazy(()=>import('./Stage').then(m=>({default:m.Stage})))
+const Admin = lazy(() => import('./Admin').then((m) => ({ default: m.Admin })))
+const Stage = lazy(() => import('./Stage').then((m) => ({ default: m.Stage })))
 
-function App(){
-  const [hash,setHash]=useState(location.hash)
-  useEffect(()=>{
-    function change(){setHash(location.hash);window.scrollTo(0,0)}
-    window.addEventListener('hashchange',change)
-    return ()=>window.removeEventListener('hashchange',change)
-  },[])
-  const [,view,code]=hash.match(/^#\/(admin|room|screen)(?:\/(\d{6}))?\/?$/)||[]
-  useEffect(()=>{
-    const prefix=view==='admin'?'관리자':view==='screen'?'발표 화면':view==='room'?'질문방':''
-    document.title=prefix?prefix+' · 실시간 Q&A':'실시간 Q&A · Live Q&A'
-  },[view])
-  return <><Suspense fallback={<Loading/>}>
-    {view==='admin'?<Admin code={code}/>:view==='room'&&code?<Audience code={code} key={code}/>:
-      view==='screen'&&code?<Stage code={code} key={code}/>:<Home/>}
-  </Suspense><Notices/></>
+function App() {
+  const [hash, setHash] = useState(location.hash)
+  useEffect(() => {
+    function change() {
+      setHash(location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  const [, view, code] = hash.match(/^#\/(admin|room|screen)(?:\/(\d{6}))?\/?$/) || []
+  useEffect(() => {
+    const prefix =
+      view === 'admin' ? '관리자' : view === 'screen' ? '발표 화면' : view === 'room' ? '질문방' : ''
+    document.title = prefix ? prefix + ' · 실시간 Q&A' : '실시간 Q&A · Live Q&A'
+  }, [view])
+  return (
+    <>
+      <Suspense fallback={<Loading />}>
+        {view === 'admin' ? (
+          <Admin code={code} />
+        ) : view === 'room' && code ? (
+          <Audience code={code} key={code} />
+        ) : view === 'screen' && code ? (
+          <Stage code={code} key={code} />
+        ) : (
+          <Home />
+        )}
+      </Suspense>
+      <Notices />
+    </>
+  )
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<App />)
