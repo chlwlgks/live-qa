@@ -6,7 +6,6 @@ export type Settings = {
   title: string
   moderated: boolean
   voting: boolean
-  cooldown: number
   opened: boolean
 }
 export type Room = Settings & {
@@ -91,8 +90,8 @@ const messages: Record<string, string> = {
   ROOM_NOT_FOUND: '질문방을 찾을 수 없습니다. 참여 코드를 확인해 주세요.',
   VOTING_OFF: '이 질문방에서는 공감을 받지 않습니다.',
   CLOSED: '지금은 공개된 질문만 볼 수 있어요.',
-  DUPLICATE: '같은 질문을 이미 등록했습니다.',
-  INVALID_ROOM: '질문방 이름과 질문 등록 간격을 확인해 주세요.',
+  DUPLICATE: '최근 2분 안에 같거나 비슷한 질문을 이미 등록했어요.',
+  INVALID_ROOM: '질문방 이름을 확인해 주세요.',
   SLOW_DOWN: '잠시 후 다시 공감해 주세요.',
   QUESTION_NOT_FOUND: '더 이상 표시할 수 없는 질문입니다.',
   INVALID_QUESTION: '질문은 공백을 제외하고 한 글자 이상, 전체 300자까지 입력해 주세요.',
@@ -103,9 +102,7 @@ const messages: Record<string, string> = {
 }
 export function explain(e: unknown) {
   const msg = e instanceof Error ? e.message : ''
-  return msg.startsWith('COOLDOWN:')
-    ? `${msg.split(':')[1]}초 후에 다음 질문을 올릴 수 있어요.`
-    : messages[msg] || '서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.'
+  return messages[msg] || '서버에 연결할 수 없습니다. 네트워크를 확인해 주세요.'
 }
 async function rpc<T>(name: string, args: Args = {}, admin = false): Promise<T> {
   const client = admin ? auth() : guest

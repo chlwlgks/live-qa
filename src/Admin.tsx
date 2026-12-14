@@ -280,7 +280,6 @@ const defaults: Settings = {
   title: '',
   moderated: false,
   voting: true,
-  cooldown: 15,
   opened: true,
 }
 export function Editor({ room, close, saved }: { room?: Room; close: () => void; saved?: () => void }) {
@@ -290,7 +289,6 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
           title: room.title,
           moderated: room.moderated,
           voting: room.voting,
-          cooldown: room.cooldown,
           opened: room.opened,
         }
       : defaults,
@@ -353,16 +351,6 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
           {!room && toggle('opened', '바로 질문 받기', '끄면 나중에 관리 화면에서 ‘질문 받기’를 눌러 시작할 수 있어요.')}
           {toggle('moderated', '질문 사전 승인', '새 질문은 관리자가 승인한 후 공개됩니다.')}
           {toggle('voting', '공감 투표', '끄면 기존 투표 수는 보관되고 화면에서 숨겨집니다.')}
-          <label className="row spread">
-            질문 등록 간격
-            <select value={values.cooldown} onChange={(e) => set({ ...values, cooldown: +e.target.value })}>
-              {[5, 15, 30, 60].map((s) => (
-                <option value={s} key={s}>
-                  {s}초
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
         {error && (
           <p className="error" role="alert">

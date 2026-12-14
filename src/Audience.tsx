@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  Check,
   CheckCheck,
   Clock3,
   LockKeyhole,
@@ -50,10 +49,11 @@ export function Audience({ code }: { code: string }) {
     try {
       const { state } = await write(room, 'ask', { body: text.trim() })
       setText('')
-      setUntil(Date.now() + room.cooldown * 1000)
       if (state === 'pending') setMine(true)
     } catch (e) {
-      setWarning(explain(e))
+      const limit = e instanceof Error && /^QUESTION_LIMIT:(\d+)$/.exec(e.message)
+      if (limit) setUntil(Date.now() + Number(limit[1]) * 1000)
+      else setWarning(explain(e))
     } finally {
       setBusy(false)
       reload()
@@ -114,6 +114,9 @@ export function Audience({ code }: { code: string }) {
                   void submit()
               }}
             />
+            {seconds > 0 && (
+              <p className="hint" role="status">30초에 질문을 3개까지 등록할 수 있어요.</p>
+            )}
             {warning && (
               <p className="error" role="alert">
                 {warning}
@@ -122,7 +125,7 @@ export function Audience({ code }: { code: string }) {
             <div className="row spread">
               <span className="hint">{text.length} / 300</span>
               <button className="primary" disabled={!text.trim() || busy || !!seconds}>
-                {seconds ? <Check className="success-check" /> : <Send />}
+                {seconds ? <Clock3 /> : <Send />}
                 {busy ? '등록 중' : seconds ? seconds + '초 후 등록' : '질문 등록'}
               </button>
             </div>
