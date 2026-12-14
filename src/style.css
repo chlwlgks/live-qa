@@ -12,6 +12,8 @@
   --line: #e4e7ec;
   --soft: #eef1f5;
   --shadow: 0 3px 14px #17244505, 0 1px 3px #17244506;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.25, 1);
+  --glide: cubic-bezier(0.3, 0.16, 0.14, 1.04);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -51,10 +53,11 @@ input[type='checkbox'] {
 button,
 a {
   transition:
-    background-color 0.16s,
-    box-shadow 0.16s,
-    color 0.16s,
-    transform 0.16s;
+    background-color 200ms,
+    box-shadow 220ms,
+    color 180ms,
+    opacity 180ms,
+    transform 280ms var(--ease-out);
 }
 button {
   border: 0;
@@ -67,6 +70,7 @@ button:disabled {
 }
 button:active:not(:disabled),
 a.primary:active {
+  transition-duration: 100ms;
   transform: scale(0.976);
 }
 :focus-visible {
@@ -123,7 +127,6 @@ nav,
 .meta span,
 .counts span,
 .tabs,
-.segment,
 .center,
 .closed,
 .offline {
@@ -303,29 +306,6 @@ dialog {
 .center-text p {
   margin: 9px 0 26px;
 }
-.toast {
-  position: fixed;
-  bottom: calc(28px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translate(-50%, 12px);
-  padding: 13px 20px;
-  max-width: 90vw;
-  width: max-content;
-  background: #1c2431ee;
-  color: #fff;
-  border-radius: 18px;
-  box-shadow: 0 5px 18px #18253518;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0;
-  transition: 0.2s;
-  font-size: 15px;
-  text-align: center;
-}
-.toast.on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
 .spinner {
   width: 32px;
   height: 32px;
@@ -414,7 +394,7 @@ dialog {
     0 2px 5px #18274605;
   font-size: 32px;
   font-weight: 620;
-  transition: box-shadow 0.2s;
+  transition: box-shadow 240ms var(--ease-out);
   font-variant-numeric: tabular-nums;
 }
 .digits .blank:before {
@@ -423,6 +403,7 @@ dialog {
   width: 13px;
   background: #d6dce6;
   border-radius: 4px;
+  transition: width 180ms, height 200ms var(--ease-out), background-color 180ms;
 }
 .digits .active {
   box-shadow:
@@ -538,6 +519,7 @@ select {
   min-height: 48px;
   padding: 12px 14px;
   outline: none;
+  transition: box-shadow 220ms var(--ease-out);
 }
 .field {
   display: block;
@@ -640,7 +622,7 @@ select {
   height: 23px;
   border-radius: 50%;
   box-shadow: 0 1px 4px #23324233;
-  transition: transform 0.2s;
+  transition: transform 320ms var(--glide);
 }
 .toggle input:checked:before {
   transform: translateX(19px);
@@ -706,8 +688,12 @@ select {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.room-share {
+  white-space: nowrap;
+}
 .composer {
   padding: 22px 24px 19px;
+  transition: border-color 220ms, box-shadow 240ms;
 }
 .composer:focus-within {
   border-color: #9ecaff;
@@ -758,37 +744,100 @@ select {
   flex: none;
   color: var(--muted);
   font-size: 16px;
-  font-weight: 550;
+  font-weight: 600;
   white-space: nowrap;
 }
 .tabs button[aria-pressed='true'] {
-  font-weight: 700;
   color: #131720;
 }
 .tabs span {
   font-variant-numeric: tabular-nums;
+  transition: color 220ms;
 }
 .tabs button[aria-pressed='true'] span {
   color: var(--blue);
 }
+.question-bar .tabs button {
+  position: relative;
+}
+.question-bar .tabs button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 200ms var(--ease-out);
+}
+.question-bar .tabs button:last-child::after {
+  transform-origin: left;
+}
+.question-bar .tabs button[aria-pressed='true']::after {
+  transform: scaleX(1);
+  transition: transform 300ms 60ms var(--ease-out);
+}
 .segment {
-  border-radius: 11px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  position: relative;
+  flex: none;
+  border-radius: 12px;
   background: #e8eaf0;
+  box-shadow: inset 0 1px 2px #1f335509;
   padding: 3px;
-  gap: 0;
 }
 .segment button {
+  position: relative;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   padding: 6px 12px;
   border-radius: 9px;
+  white-space: nowrap;
   color: #646b77;
 }
 .segment button[aria-pressed='true'] {
   background: white;
   box-shadow: 0 1px 4px #11182714;
-  font-weight: 600;
   color: #171923;
+}
+.sort-chips button {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* One moving surface keeps its position even if the choice changes mid-slide. */
+@supports selector(:has(*)) {
+  .segment button[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .segment::before {
+    content: '';
+    position: absolute;
+    inset: 3px 50% 3px 3px;
+    border-radius: 9px;
+    background: white;
+    box-shadow: 0 2px 5px #14234a12, 0 1px 2px #14234a0c;
+    pointer-events: none;
+    translate: var(--drag, 0%) 0;
+    transition: translate 380ms var(--glide), scale 300ms var(--ease-out), opacity 180ms;
+  }
+  .segment:has(> button:last-child[aria-pressed='true'])::before {
+    translate: var(--drag, 100%) 0;
+  }
+  .segment:where(:has(> button:enabled:active))::before {
+    scale: 1.03 0.94;
+    transition-duration: 380ms, 100ms, 180ms;
+  }
+  .segment[data-dragging]::before {
+    transition-duration: 0s, 100ms, 180ms;
+  }
+  .segment:not(:has(> button[aria-pressed='true']))::before {
+    opacity: 0;
+    scale: 0.95;
+  }
 }
 .stack {
   display: grid;
@@ -846,6 +895,9 @@ select {
 .vote[aria-pressed='true'] {
   background: #e6f1ff;
   color: var(--blue);
+}
+.vote svg {
+  fill: transparent;
 }
 .vote[aria-pressed='true'] svg {
   fill: #c0dfff;
@@ -1014,9 +1066,24 @@ select {
   border: 0;
   background: none;
 }
-.tools select {
+.question-sort {
+  position: relative;
+  flex: none;
+}
+.question-sort select {
+  appearance: none;
   min-height: 48px;
-  background: white;
+  padding: 0 38px 0 14px;
+}
+.question-sort svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  pointer-events: none;
 }
 .filters {
   margin: 13px 0 18px;
@@ -1026,14 +1093,30 @@ select {
   scrollbar-width: thin;
 }
 .filters button {
+  position: relative;
+  isolation: isolate;
   font-size: 14px;
   padding: 0 13px;
   border-radius: 22px;
   min-height: 36px;
 }
+.filters button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #21252d;
+  opacity: 0;
+  scale: 0.92;
+  transition: opacity 180ms, scale 320ms var(--glide);
+}
+.filters button[aria-pressed='true']::before {
+  opacity: 1;
+  scale: 1;
+}
 .filters button[aria-pressed='true'] {
   color: white;
-  background: #21252d;
 }
 .filters button[aria-pressed='true'] span {
   color: white;
@@ -1200,7 +1283,12 @@ select {
     box-shadow: 0 3px 9px #0669ef25;
   }
   .enter:not(:disabled):hover {
-    background: linear-gradient(175deg, #0979f1, #045ed9);
+    background: linear-gradient(174deg, #1585ff, #0568ec);
+    box-shadow: 0 6px 16px #007aff30, inset 0 0 0 40px #00349314;
+  }
+  .segment button[aria-pressed='false']:not(:disabled):hover,
+  .tabs button[aria-pressed='false']:hover {
+    color: #303746;
   }
   .plain:hover {
     color: #004fb9;
@@ -1325,7 +1413,7 @@ select {
     font-size: 15px;
   }
   .segment button {
-    padding: 6px 10px;
+    padding: 7px 11px;
     font-size: 13px;
   }
   .body {
@@ -1435,7 +1523,7 @@ select {
     font-size: 14px;
   }
   .segment button {
-    padding: 6px 7px;
+    padding-inline: 9px;
   }
   .admin-q {
     padding: 16px 13px;
@@ -1454,6 +1542,12 @@ select {
   }
 }
 @media (max-width: 355px) {
+  .room-share .small {
+    padding-inline: 8px;
+  }
+  .audience .status {
+    padding-inline: 8px;
+  }
   .q-actions .small svg {
     display: none;
   }
@@ -1537,7 +1631,9 @@ select {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  dialog::backdrop {
+    animation: none !important;
     transition: none !important;
   }
 }
@@ -1664,5 +1760,124 @@ select {
   .listing aside b {
     margin-top: 0.25em;
     font-size: min(6vw, 3.5vh);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes pop {
+  from { scale: 0.95; }
+  58% { scale: 1.025; }
+}
+@keyframes open-dialog {
+  from {
+    opacity: 0;
+    scale: 0.975;
+    translate: 0 10px;
+  }
+}
+@keyframes nudge {
+  25%, 75% { translate: -3px 0; }
+  50% { translate: 3px 0; }
+}
+@keyframes welcome {
+  from {
+    opacity: 0;
+    translate: 0 13px;
+    scale: 0.94;
+  }
+  66% { translate: 0 -2px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .top, .stage-head, .stage-url, dialog[open]::backdrop {
+    animation: appear 280ms var(--ease-out);
+  }
+  dialog[open] {
+    animation: open-dialog 340ms var(--ease-out);
+  }
+  .bubbles {
+    animation: welcome 640ms var(--ease-out);
+  }
+  .join-box h1, .join-box form, .login, .narrow, .dash-title, .room-heading {
+    animation: rise 420ms var(--ease-out) backwards;
+  }
+  .join-box h1 {
+    animation-delay: 65ms;
+  }
+  .join-box form {
+    animation-delay: 120ms;
+  }
+  .digits span:not(.blank) {
+    animation: pop 280ms ease-in-out;
+  }
+  .vote svg {
+    transform-origin: center 75%;
+    transition: fill 220ms, rotate 280ms var(--ease-out), scale 280ms var(--ease-out);
+  }
+  .vote[aria-pressed='true'] svg {
+    --lift: cubic-bezier(0.2, 1, 0.28, 2);
+    rotate: -4deg;
+    scale: 1.07;
+    transition-timing-function: ease, var(--lift), var(--lift);
+  }
+  .vote:active:not(:disabled) svg {
+    scale: 0.93;
+    transition-duration: 100ms;
+  }
+  .digits.invalid {
+    animation: nudge 260ms ease-out;
+  }
+  .enter svg, .composer .primary svg, .summary, .summary h2 svg {
+    transition: translate 300ms var(--ease-out), box-shadow 260ms;
+  }
+  @media (hover: hover) {
+    .enter:hover svg {
+      translate: 3px 0;
+    }
+    .composer .primary:enabled:hover svg {
+      translate: 1px -2px;
+    }
+    .summary:has(a:hover) {
+      translate: 0 -2px;
+    }
+    .summary a:hover h2 svg {
+      translate: 3px 0;
+    }
+  }
+
+  .error, .offline, .empty, .summary, .actions, .stats,
+  .screen-controls, .screen-tools, .on-air, .composer, .closed,
+  .question-bar, .list-title, .tools, .filters, .footnote {
+    animation: rise 360ms var(--ease-out) backwards;
+  }
+  .composer, .stats, .actions {
+    animation-delay: 55ms;
+  }
+  .question-bar, .screen-controls {
+    animation-delay: 95ms;
+  }
+  .stack, .room-grid {
+    animation: appear 280ms var(--ease-out) 115ms backwards;
+  }
+  .question, .admin-q {
+    transition: background-color 240ms, border-color 220ms, box-shadow 240ms;
+  }
+  .body, .status, .status i, .badge {
+    transition: color 220ms, background-color 220ms;
+  }
+
+  .big-text, .big-code, .stage-empty {
+    animation: rise 420ms var(--ease-out) backwards;
+  }
+  .projection h1, .stage-meta span, .list-summary, .stage-page {
+    animation: appear 260ms ease-out;
   }
 }

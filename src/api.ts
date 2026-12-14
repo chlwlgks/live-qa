@@ -90,7 +90,7 @@ const messages: Record<string, string> = {
   ADMIN_REQUIRED: '관리자 로그인이 필요합니다.',
   ROOM_NOT_FOUND: '질문방을 찾을 수 없습니다. 참여 코드를 확인해 주세요.',
   VOTING_OFF: '이 질문방에서는 공감을 받지 않습니다.',
-  CLOSED: '질문 접수가 종료됐습니다.',
+  CLOSED: '지금은 공개된 질문만 볼 수 있어요.',
   DUPLICATE: '같은 질문을 이미 등록했습니다.',
   INVALID_ROOM: '질문방 이름과 질문 등록 간격을 확인해 주세요.',
   SLOW_DOWN: '잠시 후 다시 공감해 주세요.',

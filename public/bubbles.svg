@@ -1,4 +1,12 @@
 <svg viewBox="0 0 300 206" width="300" height="206" fill="none" xmlns="http://www.w3.org/2000/svg">
+ <style>
+   @media (prefers-reduced-motion: no-preference) {
+     .dots circle { animation: reply 640ms ease-in-out 380ms 2; }
+     .dots circle:nth-child(2) { animation-delay: 480ms; }
+     .dots circle:nth-child(3) { animation-delay: 580ms; }
+     @keyframes reply { 42% { transform: translateY(-5px); } 84% { transform: translateY(0); } }
+   }
+ </style>
  <defs>
   <radialGradient id="blue" cx=".32" cy=".04" r=".96">
    <stop stop-color="#82c8ff"/><stop offset=".43" stop-color="#359aff"/><stop offset=".79" stop-color="#1473fa"/><stop offset=".95" stop-color="#1656e7"/><stop offset="1" stop-color="#5088fc"/>
@@ -24,7 +32,7 @@
  </g>
  <g transform="translate(-14 5) rotate(-9 110 123)" filter="url(#shade)">
    <use href="#small" fill="url(#pearl)" stroke="white" stroke-width="1.5"/>
-   <g fill="url(#dot)" filter="url(#tiny)">
+   <g class="dots" fill="url(#dot)" filter="url(#tiny)">
      <circle cx="86" cy="121" r="8.5"/><circle cx="111" cy="121" r="8.5"/><circle cx="136" cy="121" r="8.5"/>
    </g>
  </g>

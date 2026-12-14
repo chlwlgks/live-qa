@@ -19,29 +19,7 @@ export const date = (s: string) =>
   new Date(s).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' })
 export const time = (s: string) =>
   new Date(s).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
-export const toast = (text: string) => window.dispatchEvent(new CustomEvent('notice', { detail: text }))
 
-export function Notices() {
-  const [text, set] = useState('')
-  useEffect(() => {
-    let timeout: number
-    const listener = (e: Event) => {
-      set((e as CustomEvent<string>).detail)
-      clearTimeout(timeout)
-      timeout = window.setTimeout(() => set(''), 3200)
-    }
-    window.addEventListener('notice', listener)
-    return () => {
-      window.removeEventListener('notice', listener)
-      clearTimeout(timeout)
-    }
-  }, [])
-  return (
-    <div className={'toast' + (text ? ' on' : '')} role="status">
-      {text}
-    </div>
-  )
-}
 export function Brand() {
   return (
     <a className="brand" href="#/" aria-label="실시간 Q&A 홈">
@@ -50,19 +28,21 @@ export function Brand() {
     </a>
   )
 }
-export function Header({ children }: { children?: ReactNode }) {
+export function Header({ children, brandOnly }: { children?: ReactNode; brandOnly?: boolean }) {
   return (
     <header className="top">
       <div className="bar">
         <Brand />
-        <nav>
-          {children ?? (
-            <a className="soft small" href="#/admin">
-              <LockKeyhole />
-              관리자
-            </a>
-          )}
-        </nav>
+        {!brandOnly && (
+          <nav>
+            {children ?? (
+              <a className="soft small" href="#/admin">
+                <LockKeyhole />
+                관리자
+              </a>
+            )}
+          </nav>
+        )}
       </div>
     </header>
   )
@@ -110,7 +90,7 @@ export function Status({ room }: { room: Room }) {
   return (
     <span className={'status' + (room.opened ? '' : ' ended')}>
       <i />
-      {room.opened ? '접수 중' : '접수 종료'}
+      {room.opened ? '질문 받는 중' : '질문 마감'}
     </span>
   )
 }

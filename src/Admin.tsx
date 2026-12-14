@@ -23,7 +23,7 @@ import {
   type Settings,
   type Summary,
 } from './api'
-import { Back, Header, Loading, Modal, RoomCode, Share, Status, date, toast } from './shared'
+import { Back, Header, Loading, Modal, RoomCode, Share, Status, date } from './shared'
 import { Control } from './Control'
 
 function Password({ change = false, done }: { change?: boolean; done: () => void }) {
@@ -54,7 +54,6 @@ function Password({ change = false, done }: { change?: boolean; done: () => void
         )
         return
       }
-      if (change) toast('비밀번호를 변경했습니다.')
       done()
     } catch {
       setError('네트워크 연결을 확인해 주세요.')
@@ -304,10 +303,7 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
     try {
       const result = await manage(room ? 'edit' : 'create', room || null, values)
       if (!room) location.hash = '/admin/' + result.code
-      else {
-        saved?.()
-        toast('설정을 저장했습니다.')
-      }
+      else saved?.()
       close()
     } catch (e) {
       setError(explain(e))
@@ -354,7 +350,7 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
           />
         </label>
         <div className="toggles">
-          {!room && toggle('opened', '바로 접수 시작', '끄면 직접 접수를 시작할 수 있어요.')}
+          {!room && toggle('opened', '바로 질문 받기', '끄면 나중에 관리 화면에서 ‘질문 받기’를 눌러 시작할 수 있어요.')}
           {toggle('moderated', '질문 사전 승인', '새 질문은 관리자가 승인한 후 공개됩니다.')}
           {toggle('voting', '공감 투표', '끄면 기존 투표 수는 보관되고 화면에서 숨겨집니다.')}
           <label className="row spread">

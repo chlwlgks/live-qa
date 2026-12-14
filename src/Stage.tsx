@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CheckCheck, Maximize, Minimize, ThumbsUp } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
+import { useQuestionMotion } from './useQuestionMotion'
 import { useStageList } from './useStageList'
 import { useRoom } from './api'
-import { Brand, Loading, Offline, Status, homeUrl, niceCode, roomUrl, toast } from './shared'
+import { Brand, Loading, Offline, Status, homeUrl, niceCode, roomUrl } from './shared'
 
 function BigText({ body }: { body: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -35,6 +36,8 @@ function BigText({ body }: { body: string }) {
 export function Stage({ code }: { code: string }) {
   const { data, error, retrying, reload } = useRoom(code, 'stage')
   const list = useStageList(data)
+  const rows = useQuestionMotion<HTMLOListElement>(list.rows)
+  const [fullError, setFullError] = useState(false)
   const [full, setFull] = useState(false)
   useEffect(() => {
     const sync = () => setFull(!!document.fullscreenElement)
@@ -42,11 +45,12 @@ export function Stage({ code }: { code: string }) {
     return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
   async function fullscreen() {
+    setFullError(false)
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
     } catch {
-      toast('브라우저의 전체 화면 메뉴를 사용해 주세요.')
+      setFullError(true)
     }
   }
   if (!data) return <Loading error={error} reload={reload} />
@@ -57,6 +61,7 @@ export function Stage({ code }: { code: string }) {
       <div className="row spread stage-head">
         <Brand />
         <div className="row">
+          {fullError && <span className="error" role="alert">브라우저의 전체 화면 메뉴를 사용해 주세요.</span>}
           <Status room={room} />
           {document.fullscreenEnabled && (
             <button
@@ -79,7 +84,7 @@ export function Stage({ code }: { code: string }) {
                 <strong>미답변 질문 {list.count}개</strong>
                 <span>{list.popular ? '공감순' : '최신순'}</span>
               </div>
-              <ol className="stage-list" start={list.first + 1}>
+              <ol className="stage-list" ref={rows} start={list.first + 1}>
                 {list.rows.map((item, i) => (
                   <li key={item.id}>
                     <b>{String(list.first + i + 1).padStart(2, '0')}</b>
@@ -97,7 +102,7 @@ export function Stage({ code }: { code: string }) {
             </>
           ) : q ? (
             <>
-              <BigText body={q.body} />
+              <BigText key={q.id} body={q.body} />
               <div className="row stage-meta">
                 {room.voting && (
                   <span>
@@ -115,7 +120,7 @@ export function Stage({ code }: { code: string }) {
             </>
           ) : (
             <>
-              {!room.opened && <p>질문 접수가 종료되었습니다.</p>}
+              {!room.opened && <p>지금은 새 질문을 받지 않습니다.</p>}
               <div className="big-code">{niceCode(code)}</div>
             </>
           )}

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -18,8 +19,10 @@ import {
   Undo2,
 } from 'lucide-react'
 import { explain, manage, useRoom, type Question, type Snapshot } from './api'
-import { Back, Loading, Modal, Offline, RoomCode, Share, Status, time, toast } from './shared'
+import { Back, Loading, Modal, Offline, RoomCode, Share, Status, time } from './shared'
 import { useStageList } from './useStageList'
+import { SortChips } from './SortChips'
+import { useQuestionMotion } from './useQuestionMotion'
 import { Editor } from './Admin'
 
 const stateLabel = (q: Question) =>
@@ -62,15 +65,17 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
   useEffect(() => {
     if (error === 'ADMIN_REQUIRED') denied()
   }, [error, denied])
-  if (!data) return <Loading error={error} reload={reload} back="#/admin" />
-  const { room, questions, visitors, authors, voters } = data
-  const selected = questions.find((q) => q.id === room.selected)
-  const totalVotes = questions.reduce((n, q) => n + q.votes, 0)
+  const questions = data?.questions ?? []
   const filters = ['전체', '승인 대기', '미답변', '답변 완료', '숨김']
   const matches = (q: Question, f: string) => f === '전체' || stateLabel(q) === f
   const visible = questions
     .filter((q) => matches(q, filter) && q.body.toLowerCase().includes(term.trim().toLowerCase()))
     .sort((a, b) => (sort === '공감순' ? b.votes - a.votes : 0) || b.id - a.id)
+  const stack = useQuestionMotion(visible)
+  if (!data) return <Loading error={error} reload={reload} back="#/admin" />
+  const { room, visitors, authors, voters } = data
+  const selected = questions.find((q) => q.id === room.selected)
+  const totalVotes = questions.reduce((n, q) => n + q.votes, 0)
   async function run(action: string, args: Record<string, unknown> = {}) {
     if (pending) return
     setPending(true)
@@ -79,23 +84,22 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
       await manage(action, room, args)
       if (action === 'delete_room') {
         location.hash = '/admin'
-        toast('질문방을 삭제했습니다.')
         return
       }
       setDeleting(null)
       reload()
-      if (action === 'show') toast('발표 화면에 질문을 띄웠습니다.')
-      if (action === 'publish') toast('질문을 공개했습니다.')
-      if (action === 'intake') toast(args.value ? '질문 접수를 시작했습니다.' : '질문 접수를 종료했습니다.')
     } catch (e) {
-      if (deleting) setFailure(explain(e))
-      else toast(explain(e))
+      setFailure(explain(e))
     } finally {
       setPending(false)
     }
   }
   function showList(page = 0, order = room.listSort ?? 'votes', auto = !!room.rotateFrom) {
     void run('screen', { mode: 'list', page, sort: order, auto })
+  }
+  function cancelDelete() {
+    setFailure('')
+    setDeleting(null)
   }
   function remove(target: Question | 'room') {
     setConfirm('')
@@ -115,6 +119,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
           </div>
           <h1>{room.title}</h1>
         </div>
+        {!deleting && failure && <p className="error" role="alert">{failure}</p>}
         <div className="row actions">
           <button
             className={room.opened ? 'soft' : 'primary'}
@@ -122,7 +127,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
             onClick={() => void run('intake', { value: !room.opened })}
           >
             {room.opened ? <Pause /> : <Play />}
-            {room.opened ? '접수 종료' : '접수 시작'}
+            {room.opened ? '질문 받기 중지' : '질문 받기'}
           </button>
           <button className="soft" onClick={() => setEditing(true)}>
             <Settings2 />방 설정
@@ -157,7 +162,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         <section className="panel screen-controls" aria-label="발표 화면 설정">
           <div className="row spread">
             <b>발표 화면</b>
-            <div className="segment">
+            <div className="segment" role="group" aria-label="발표 화면 모드">
               <button disabled={pending} aria-pressed={!selected && !list.active}
                 onClick={() => void run('screen', { mode: 'join' })}>참여 안내</button>
               <button disabled={pending} aria-pressed={list.active}
@@ -167,12 +172,11 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
           {list.active && (
             <div className="row spread screen-tools">
               {room.voting ? (
-                <div className="segment">
-                  <button disabled={pending} aria-pressed={list.popular}
-                    onClick={() => showList(0, 'votes')}>공감순</button>
-                  <button disabled={pending} aria-pressed={!list.popular}
-                    onClick={() => showList(0, 'latest')}>최신순</button>
-                </div>
+                <SortChips
+                  disabled={pending}
+                  popular={list.popular}
+                  onChange={(popular) => showList(0, popular ? 'votes' : 'latest')}
+                />
               ) : <span>최신순</span>}
               <div className="row">
                 <button className="circle" aria-label="발표 이전 페이지" disabled={pending || list.pages === 1}
@@ -227,19 +231,22 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
               aria-label="질문 검색"
             />
           </div>
-          <select aria-label="질문 정렬" value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option>최신순</option>
-            <option>공감순</option>
-          </select>
+          <div className="question-sort">
+            <select className="soft" aria-label="질문 정렬" value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option>최신순</option>
+              <option>공감순</option>
+            </select>
+            <ChevronDown aria-hidden="true" />
+          </div>
         </div>
-        <div className="tabs filters">
+        <div className="tabs filters" role="group" aria-label="질문 상태">
           {filters.map((f) => (
             <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {f} <span>{questions.filter((q) => matches(q, f)).length}</span>
             </button>
           ))}
         </div>
-        <div className="stack">
+        <div className="stack" ref={stack}>
           {visible.map((q) => {
             const live = q.id === room.selected,
               published = q.state === 'published'
@@ -337,7 +344,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         {editing && <Editor room={room} close={() => setEditing(false)} saved={reload} />}
         {deleting && (
           <Modal
-            close={() => setDeleting(null)}
+            close={cancelDelete}
             title={deleting === 'room' ? '질문방을 삭제할까요?' : '질문을 삭제할까요?'}
           >
             {deleting === 'room' ? (
@@ -365,7 +372,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
             )}
             {failure && <p className="error">{failure}</p>}
             <div className="row equal">
-              <button className="soft" onClick={() => setDeleting(null)}>
+              <button className="soft" onClick={cancelDelete}>
                 취소
               </button>
               <button

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Home } from './Home'
 import { Audience } from './Audience'
-import { Loading, Notices } from './shared'
+import { Loading } from './shared'
 import './style.css'
 
 const Admin = lazy(() => import('./Admin').then((m) => ({ default: m.Admin })))
@@ -22,23 +22,20 @@ function App() {
   useEffect(() => {
     const prefix =
       view === 'admin' ? '관리자' : view === 'screen' ? '발표 화면' : view === 'room' ? '질문방' : ''
-    document.title = prefix ? prefix + ' · 실시간 Q&A' : '실시간 Q&A · Live Q&A'
+    document.title = prefix ? prefix + ' · 실시간 Q&A' : '실시간 Q&A'
   }, [view])
   return (
-    <>
-      <Suspense fallback={<Loading />}>
-        {view === 'admin' ? (
-          <Admin code={code} />
-        ) : view === 'room' && code ? (
-          <Audience code={code} key={code} />
-        ) : view === 'screen' && code ? (
-          <Stage code={code} key={code} />
-        ) : (
-          <Home />
-        )}
-      </Suspense>
-      <Notices />
-    </>
+    <Suspense fallback={<Loading />}>
+      {view === 'admin' ? (
+        <Admin code={code} />
+      ) : view === 'room' && code ? (
+        <Audience code={code} key={code} />
+      ) : view === 'screen' && code ? (
+        <Stage code={code} key={code} />
+      ) : (
+        <Home />
+      )}
+    </Suspense>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
