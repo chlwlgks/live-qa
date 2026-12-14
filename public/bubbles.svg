@@ -1,0 +1,32 @@
+<svg viewBox="0 0 300 206" width="300" height="206" fill="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <radialGradient id="blue" cx=".32" cy=".04" r=".96">
+   <stop stop-color="#82c8ff"/><stop offset=".43" stop-color="#359aff"/><stop offset=".79" stop-color="#1473fa"/><stop offset=".95" stop-color="#1656e7"/><stop offset="1" stop-color="#5088fc"/>
+  </radialGradient>
+  <linearGradient id="edge" x2=".35" y2="1"><stop stop-color="#e3f6ff"/><stop offset=".4" stop-color="#77bbff"/><stop offset="1" stop-color="#3678ee"/></linearGradient>
+  <radialGradient id="pearl" cx=".42" cy=".22" r=".84"><stop stop-color="white"/><stop offset=".47" stop-color="#f5faff"/><stop offset=".8" stop-color="#d9e9ff"/><stop offset=".95" stop-color="#b4cefa"/><stop offset="1" stop-color="#e9f4ff"/></radialGradient>
+  <radialGradient id="dot" cx=".34" cy=".15" r=".93"><stop stop-color="#75c5ff"/><stop offset=".5" stop-color="#3696ff"/><stop offset=".9" stop-color="#2065ed"/><stop offset="1" stop-color="#5393ff"/></radialGradient>
+  <linearGradient id="silver" x2=".1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfdefe"/></linearGradient>
+  <filter id="soft" x="-.6" y="-.9" width="2.2" height="3"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="shade" x="-.6" y="-.6" width="2.2" height="2.3"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#094ecf" flood-opacity=".19"/></filter>
+  <filter id="tiny" x="-.6" y="-.6" width="2.2" height="2.3"><feDropShadow dx=".3" dy="2.5" stdDeviation="2" flood-color="#0b4ec4" flood-opacity=".26"/></filter>
+  <path id="big" d="M92 77C92 36 123 12 172 12S253 39 253 78C253 98 243 114 226 126Q225 136 235 148C238 153 234 157 228 156Q205 152 189 141C132 150 92 121 92 77Z"/>
+  <path id="small" d="M51 121C51 91 75 73 111 73S171 92 171 121C171 151 144 172 104 168Q94 177 71 181C65 182 64 178 67 174Q74 165 74 158Q51 146 51 121Z"/>
+ </defs>
+ <ellipse cx="151" cy="182" rx="76" ry="5" fill="#3268dd" opacity=".16" filter="url(#soft)"/>
+ <g transform="rotate(7 174 78)" filter="url(#shade)">
+   <use href="#big" fill="url(#blue)" stroke="url(#edge)" stroke-width="1.6"/>
+   <path d="M109 48Q129 15 182 19" stroke="white" opacity=".24" stroke-width="6" stroke-linecap="round" filter="url(#soft)"/>
+   <g filter="url(#tiny)">
+     <path d="M153 58C154 37 195 36 195 58C195 76 174 74 174 87" stroke="url(#silver)" stroke-linecap="round" stroke-width="14"/>
+     <circle cx="174" cy="108" r="8" fill="url(#silver)"/>
+   </g>
+ </g>
+ <g transform="translate(-14 5) rotate(-9 110 123)" filter="url(#shade)">
+   <use href="#small" fill="url(#pearl)" stroke="white" stroke-width="1.5"/>
+   <g fill="url(#dot)" filter="url(#tiny)">
+     <circle cx="86" cy="121" r="8.5"/><circle cx="111" cy="121" r="8.5"/><circle cx="136" cy="121" r="8.5"/>
+   </g>
+ </g>
+ <g filter="url(#tiny)"><circle cx="60" cy="53" r="9" fill="url(#dot)"/><circle cx="259" cy="125" r="6" fill="url(#pearl)"/></g>
+</svg>
