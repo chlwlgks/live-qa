@@ -42,7 +42,6 @@ select {
 }
 button,
 a,
-.file,
 select,
 input[type='checkbox'] {
   cursor: pointer;
@@ -50,8 +49,7 @@ input[type='checkbox'] {
   touch-action: manipulation;
 }
 button,
-a,
-.file {
+a {
   transition:
     background-color 0.16s,
     box-shadow 0.16s,
@@ -118,8 +116,6 @@ nav,
 .soft,
 .primary,
 .destructive,
-.scan,
-.file,
 .circle,
 .icon,
 .status,
@@ -130,8 +126,7 @@ nav,
 .segment,
 .center,
 .closed,
-.offline,
-footer {
+.offline {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -140,18 +135,14 @@ footer {
 .soft,
 .destructive,
 .circle,
-.scan,
 .icon,
 .center,
-.file,
-.empty,
-footer {
+.empty {
   justify-content: center;
 }
 .primary,
 .soft,
-.destructive,
-.scan {
+.destructive {
   border-radius: 13px;
   min-height: 45px;
   padding: 0 18px;
@@ -233,9 +224,6 @@ footer {
   flex: 1;
   min-width: 0;
 }
-.hidden {
-  display: none;
-}
 .muted,
 .hint,
 .footnote,
@@ -312,8 +300,7 @@ dialog {
 .empty {
   text-align: center;
 }
-.center-text p,
-.login .muted {
+.center-text p {
   margin: 9px 0 26px;
 }
 .toast {
@@ -409,11 +396,6 @@ dialog {
   letter-spacing: -0.055em;
   line-height: 1.32;
 }
-.join-sub {
-  color: #616978;
-  margin-top: 11px;
-  font-size: 17px;
-}
 .digits {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -486,27 +468,6 @@ dialog {
   height: 21px;
   stroke-width: 2.2;
 }
-.scan {
-  margin: 15px auto 0;
-  color: var(--blue);
-  gap: 8px;
-  font-size: 16px;
-}
-.scan svg {
-  width: 21px;
-  height: 21px;
-}
-footer {
-  font-size: 14px;
-  color: #6e7785;
-  text-align: center;
-  padding: 16px 16px max(34px, env(safe-area-inset-bottom));
-  gap: 6px;
-}
-footer svg {
-  width: 17px;
-  height: 17px;
-}
 dialog {
   margin: auto;
   max-width: calc(100% - 28px);
@@ -528,57 +489,12 @@ dialog::backdrop {
   grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
-.steps {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 20px;
-}
-.steps li {
-  display: flex;
-  gap: 12px;
-}
-.steps li > span {
-  border-radius: 50%;
-  color: var(--blue);
-  background: #e8f2ff;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  text-align: center;
-  line-height: 28px;
-  font-weight: 650;
-}
-.steps p {
-  font-size: 15px;
-  color: var(--muted);
-  margin-top: 4px;
-}
 .callout {
   padding: 15px;
   border-radius: 14px;
   background: #f3f6fa;
   color: #4a5669;
   font-size: 14px;
-}
-.reader {
-  width: 100%;
-  max-height: 44vh;
-  border-radius: 16px;
-  object-fit: cover;
-}
-.file {
-  position: relative;
-}
-.file input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  cursor: pointer;
-  width: 100%;
-}
-.file:focus-within {
-  outline: 3px solid #0b72fd66;
 }
 .qr-panel {
   display: grid;
@@ -666,6 +582,12 @@ select {
   right: 4px;
   padding: 11px;
   color: var(--muted);
+}
+.login {
+  width: min(100%, 360px);
+}
+.login > .form {
+  margin-top: 28px;
 }
 .login-icon {
   padding: 16px;
@@ -779,12 +701,10 @@ select {
   color: #945200;
   background: #fff2d5;
 }
-.code-btn {
+.room-code {
+  font-size: 14px;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-.code-btn svg:last-child {
-  width: 14px;
 }
 .composer {
   padding: 22px 24px 19px;
@@ -958,9 +878,6 @@ select {
 .dash-title {
   margin: 6px 0 32px;
 }
-.dash-title p {
-  margin-top: 9px;
-}
 .intro {
   padding: 70px 22px;
 }
@@ -999,7 +916,7 @@ select {
   font-size: 14px;
   color: var(--muted);
 }
-.summary b {
+.room-code b {
   margin-left: 4px;
   letter-spacing: 0.02em;
   color: #303847;
@@ -1285,8 +1202,7 @@ select {
   .enter:not(:disabled):hover {
     background: linear-gradient(175deg, #0979f1, #045ed9);
   }
-  .plain:hover,
-  .scan:hover {
+  .plain:hover {
     color: #004fb9;
   }
   .soft:not(:disabled):hover,
@@ -1344,10 +1260,6 @@ select {
   .join-box h1 {
     font-size: clamp(28px, 8vw, 34px);
   }
-  .join-sub {
-    font-size: clamp(14px, 4vw, 16px);
-    margin-top: 9px;
-  }
   .bubbles {
     width: 224px;
     max-width: 68%;
@@ -1366,14 +1278,6 @@ select {
     min-height: 54px;
     font-size: 17px;
     border-radius: 14px;
-  }
-  .scan {
-    margin-top: 11px;
-    font-size: 15px;
-  }
-  footer {
-    font-size: 13px;
-    padding-bottom: max(25px, env(safe-area-inset-bottom));
   }
   .dialog-inside {
     padding: 22px;
@@ -1449,9 +1353,6 @@ select {
     flex-wrap: wrap;
     gap: 18px;
     margin-bottom: 20px;
-  }
-  .dash-title p {
-    font-size: 15px;
   }
   .room-grid {
     grid-template-columns: 1fr;
@@ -1580,9 +1481,6 @@ select {
   .bubbles {
     width: min(215px, 30vh);
     margin-bottom: 10px;
-  }
-  footer {
-    padding-block: 13px 18px;
   }
 }
 @media (max-aspect-ratio: 1/1) {

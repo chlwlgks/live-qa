@@ -91,11 +91,7 @@ export function Stage({ code }: { code: string }) {
             </>
           ) : (
             <>
-              <p>
-                {room.opened
-                  ? 'QR 코드를 스캔하거나 참여 코드를 입력해 주세요.'
-                  : '질문 접수가 종료되었습니다.'}
-              </p>
+              {!room.opened && <p>질문 접수가 종료되었습니다.</p>}
               <div className="big-code">{niceCode(code)}</div>
             </>
           )}

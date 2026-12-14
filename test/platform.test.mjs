@@ -128,3 +128,17 @@ test('방 간 접근 차단 및 삭제 확인, 연결 데이터 정리', async (
   assert.equal((await db.pool.query('select from liveqa.votes where question=$1', [id])).rowCount, 0)
   assert.equal((await db.pool.query('select from liveqa.visitors where room=$1', [first.code])).rowCount, 0)
 })
+
+test('기존 안내 문구는 공개하지 않고 생성·수정 시 전달된 문구는 무시한다', async () => {
+  const { code, room, manage, sync, stage } = await create({ note: '입력' })
+  assert.equal('note' in room, false)
+  const stored = async () => (await db.pool.query('select note from liveqa.rooms where code=$1', [code])).rows[0].note
+  assert.equal(await stored(), '')
+  await db.pool.query("update liveqa.rooms set note='기존' where code=$1", [code])
+  await manage('edit', { title: '수정', moderated: false, voting: true, cooldown: 15, note: '변경' })
+  assert.equal(await stored(), '기존')
+  for (const view of [await sync(token()), await stage(), await db.stats(code)]) {
+    assert.equal(view.room.title, '수정')
+    assert.equal('note' in view.room, false)
+  }
+})

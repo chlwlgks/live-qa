@@ -16,7 +16,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { explain, manage, useRoom, type Question, type Snapshot } from './api'
-import { Back, Loading, Modal, Offline, Share, Status, time, toast } from './shared'
+import { Back, Loading, Modal, Offline, RoomCode, Share, Status, time, toast } from './shared'
 import { Editor } from './Admin'
 
 const stateLabel = (q: Question) =>
@@ -104,10 +104,9 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         <div className="room-heading">
           <div className="row">
             <Status room={room} />
-            <Share room={room} compact />
+            <RoomCode code={room.code} />
           </div>
           <h1>{room.title}</h1>
-          {room.note && <p className="note">{room.note}</p>}
         </div>
         <div className="row actions">
           <button

@@ -23,7 +23,7 @@ import {
   type Settings,
   type Summary,
 } from './api'
-import { Back, Header, Loading, Modal, Share, Status, date, niceCode, toast } from './shared'
+import { Back, Header, Loading, Modal, RoomCode, Share, Status, date, toast } from './shared'
 import { Control } from './Control'
 
 function Password({ change = false, done }: { change?: boolean; done: () => void }) {
@@ -144,12 +144,11 @@ export function Admin({ code }: { code?: string }) {
           <Back href="#/">참여하기</Back>
         </Header>
         <main className="page center">
-          <section className="panel narrow login">
+          <section className="login">
             <div className="login-icon">
               <LockKeyhole />
             </div>
             <h1>관리자 로그인</h1>
-            <p className="muted">질문방을 만들고 실시간 질문을 관리하세요.</p>
             {expired && <p className="error">관리자 권한을 확인한 뒤 다시 로그인해 주세요.</p>}
             <Password
               done={() => {
@@ -226,10 +225,7 @@ function RoomList({ head, denied }: { head: ReactNode; denied: () => void }) {
       {head}
       <main className="shell dashboard">
         <div className="row spread dash-title">
-          <div>
-            <h1>내 질문방</h1>
-            <p className="muted">질문방을 선택해 접수와 발표를 관리하세요.</p>
-          </div>
+          <h1>내 질문방</h1>
           <button className="primary" onClick={() => setCreate(true)}>
             <Plus />
             질문방 만들기
@@ -269,9 +265,7 @@ function RoomList({ head, denied }: { head: ReactNode; denied: () => void }) {
                 </div>
               </a>
               <div className="row spread">
-                <span>
-                  참여 코드 <b>{niceCode(room.code)}</b>
-                </span>
+                <RoomCode code={room.code} />
                 <Share room={room} />
               </div>
             </article>
@@ -285,7 +279,6 @@ function RoomList({ head, denied }: { head: ReactNode; denied: () => void }) {
 
 const defaults: Settings = {
   title: '',
-  note: '',
   moderated: false,
   voting: true,
   cooldown: 15,
@@ -296,7 +289,6 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
     room
       ? {
           title: room.title,
-          note: room.note,
           moderated: room.moderated,
           voting: room.voting,
           cooldown: room.cooldown,
@@ -359,17 +351,6 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
             maxLength={60}
             value={values.title}
             onChange={(e) => set({ ...values, title: e.target.value })}
-          />
-        </label>
-        <label>
-          안내 문구 <span className="hint">선택</span>
-          <textarea
-            rows={2}
-            maxLength={200}
-            className="field"
-            placeholder="참여자에게 전할 내용을 입력하세요."
-            value={values.note}
-            onChange={(e) => set({ ...values, note: e.target.value })}
           />
         </label>
         <div className="toggles">

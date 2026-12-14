@@ -1,7 +1,7 @@
 import EmbeddedPostgres from 'embedded-postgres'
 import pg from 'pg'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { readFile, mkdtemp } from 'node:fs/promises'
+import { readFile, readdir, mkdtemp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createServer } from 'node:net'
@@ -56,9 +56,10 @@ export async function database() {
         insert into realtime.signals values($1,$2,$3,$4)
       $$;
     `)
-    await pool.query(
-      await readFile(new URL('../supabase/migrations/20261214000100_live_qa.sql', import.meta.url), 'utf8'),
-    )
+    const migrations = new URL('../supabase/migrations/', import.meta.url)
+    for (const file of (await readdir(migrations)).filter((name) => name.endsWith('.sql')).sort()) {
+      await pool.query(await readFile(new URL(file, migrations), 'utf8'))
+    }
     await pool.query('insert into liveqa.admins values($1)', [admin])
   } catch (e) {
     await stop()

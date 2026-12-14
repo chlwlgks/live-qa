@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
   Check,
-  ChevronRight,
-  CircleHelp,
   Copy,
   Download,
   LockKeyhole,
@@ -53,57 +51,18 @@ export function Brand() {
   )
 }
 export function Header({ children }: { children?: ReactNode }) {
-  const [help, setHelp] = useState(false)
   return (
     <header className="top">
       <div className="bar">
         <Brand />
         <nav>
           {children ?? (
-            <>
-              <button className="plain help" onClick={() => setHelp(true)} aria-label="이용 방법">
-                <CircleHelp />
-                <span>이용 방법</span>
-              </button>
-              <a className="soft small" href="#/admin">
-                <LockKeyhole />
-                관리자
-              </a>
-            </>
+            <a className="soft small" href="#/admin">
+              <LockKeyhole />
+              관리자
+            </a>
           )}
         </nav>
-        {help && (
-          <Modal title="이용 방법" close={() => setHelp(false)}>
-            <ol className="steps">
-              {[
-                ['질문방에 참여하세요', '발표 화면의 QR 코드를 스캔하거나 6자리 참여 코드를 입력하세요.'],
-                [
-                  '익명으로 질문하세요',
-                  '이름이나 연락처를 쓰지 마세요. 사전 승인 방식의 방에서는 승인 후에 질문이 공개됩니다.',
-                ],
-                [
-                  '궁금한 질문에 공감하세요',
-                  '엄지 버튼을 누르면 한 표가 더해집니다. 다시 누르면 취소할 수 있어요.',
-                ],
-              ].map(([title, desc], i) => (
-                <li key={title}>
-                  <span>{i + 1}</span>
-                  <div>
-                    <b>{title}</b>
-                    <p>{desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="callout">
-              이 브라우저에 질문방별 무작위 참여 키를 저장해 내 질문과 공감을 구분합니다. 관리자에게
-              이름이나 키는 표시되지 않습니다.
-            </p>
-            <button className="primary wide" onClick={() => setHelp(false)}>
-              확인
-            </button>
-          </Modal>
-        )}
       </div>
     </header>
   )
@@ -206,7 +165,15 @@ export function Offline({ retry }: { retry: () => void }) {
     </button>
   )
 }
-export function Share({ room, compact = false }: { room: Room; compact?: boolean }) {
+export function RoomCode({ code }: { code: string }) {
+  return (
+    <span className="room-code">
+      참여 코드 <b>{niceCode(code)}</b>
+    </span>
+  )
+}
+
+export function Share({ room }: { room: Room }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -242,13 +209,12 @@ export function Share({ room, compact = false }: { room: Room; compact?: boolean
   return (
     <>
       <button
-        className={compact ? 'plain code-btn' : 'soft small'}
+        className="soft small"
         onClick={() => setOpen(true)}
         aria-label="참여 QR 코드 및 링크 공유"
       >
         <QrCode />
-        {compact ? niceCode(room.code) : '공유'}
-        {compact && <ChevronRight />}
+        공유
       </button>
       {open && (
         <Modal close={() => setOpen(false)} title="질문방 공유">
@@ -284,7 +250,6 @@ export function Share({ room, compact = false }: { room: Room; compact?: boolean
               {copied ? '복사 완료' : '링크 복사'}
             </button>
           </div>
-          <p className="hint center-text">휴대폰에서는 QR 이미지를 길게 눌러 저장할 수도 있어요.</p>
         </Modal>
       )}
     </>

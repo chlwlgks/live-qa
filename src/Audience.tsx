@@ -5,11 +5,10 @@ import {
   LockKeyhole,
   MessageCircleQuestion,
   Send,
-  ShieldCheck,
   ThumbsUp,
 } from 'lucide-react'
 import { explain, useRoom, write, type Question } from './api'
-import { Header, Loading, Offline, Share, Status, time, toast } from './shared'
+import { Header, Loading, Offline, RoomCode, Share, Status, time, toast } from './shared'
 
 export function Audience({ code }: { code: string }) {
   const { data, error, retrying, reload } = useRoom(code, 'audience')
@@ -81,10 +80,9 @@ export function Audience({ code }: { code: string }) {
         <section className="room-heading">
           <div className="row spread">
             <Status room={room} />
-            <Share room={room} compact />
+            <RoomCode code={room.code} />
           </div>
           <h1>{room.title}</h1>
-          {room.note && <p className="note">{room.note}</p>}
         </section>
         {room.opened ? (
           <form
@@ -95,7 +93,6 @@ export function Audience({ code }: { code: string }) {
             }}
           >
             <label className="row" htmlFor="question">
-              <ShieldCheck />
               익명 질문
             </label>
             <textarea
@@ -136,11 +133,8 @@ export function Audience({ code }: { code: string }) {
             </div>
           </div>
         )}
-        {room.opened && (
-          <p className="footnote">
-            {room.moderated ? '관리자가 승인한 질문만 공개됩니다. ' : ''}이름과 연락처 등 개인정보는 적지
-            마세요.
-          </p>
+        {room.opened && room.moderated && (
+          <p className="footnote">관리자가 승인한 질문만 공개됩니다.</p>
         )}
         <div className="row spread question-bar">
           <div className="tabs">

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 export type Mode = 'audience' | 'admin' | 'stage'
 export type Settings = {
   title: string
-  note: string
   moderated: boolean
   voting: boolean
   cooldown: number
@@ -84,7 +83,7 @@ const messages: Record<string, string> = {
   VOTING_OFF: '이 질문방에서는 공감을 받지 않습니다.',
   CLOSED: '질문 접수가 종료됐습니다.',
   DUPLICATE: '같은 질문을 이미 등록했습니다.',
-  INVALID_ROOM: '제목과 안내 문구를 확인해 주세요.',
+  INVALID_ROOM: '질문방 이름과 질문 등록 간격을 확인해 주세요.',
   SLOW_DOWN: '잠시 후 다시 공감해 주세요.',
   QUESTION_NOT_FOUND: '더 이상 표시할 수 없는 질문입니다.',
   INVALID_QUESTION: '질문은 공백을 제외하고 한 글자 이상, 전체 300자까지 입력해 주세요.',
