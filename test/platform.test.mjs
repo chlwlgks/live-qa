@@ -64,7 +64,8 @@ test('승인 전 비공개, 관리자·공개·발표 범위 구분, 숨김·복
   assert.deepEqual(await sync(b, delta.rev), {})
   await manage('show', { id })
   await manage('answer', { id, value: true })
-  assert.equal((await stage()).questions[0].answered, true)
+  assert.equal((await stage()).room.listMode, true)
+  assert.deepEqual((await stage()).questions, [])
   await manage('hide', { id })
   assert.equal((await stage()).room.selected, null)
   assert.equal((await sync(a)).questions.length, 0)
@@ -141,4 +142,38 @@ test('기존 안내 문구는 공개하지 않고 생성·수정 시 전달된 �
     assert.equal(view.room.title, '수정')
     assert.equal('note' in view.room, false)
   }
+})
+
+test('발표 목록은 공개 미답변만 표시하고 개별 답변 후 목록으로 복귀', async () => {
+  const { manage, write, sync, stage } = await create({ moderated: true })
+  const ids = []
+  for (let i = 0; i < 9; i++) {
+    const key = token()
+    await sync(key)
+    const { id } = await write(key, 'ask', { body: '질문 ' + i })
+    ids.push(id)
+    if (i !== 8) await manage('publish', { id })
+  }
+  await manage('hide', { id: ids[7] })
+  await manage('answer', { id: ids[6], value: true })
+  assert.deepEqual((await stage()).questions, [])
+  const settings = { mode: 'list', page: 1, sort: 'latest', auto: true }
+  await assert.rejects(manage('screen', { ...settings, page: -1 }), /BAD_REQUEST/)
+  await manage('screen', settings)
+  const list = await stage()
+  assert.deepEqual(list.questions.map((q) => q.id), ids.slice(0, 6).reverse())
+  assert.equal(list.room.listPage, 1)
+  assert.equal(list.room.listSort, 'latest')
+  assert.ok(list.room.rotateFrom)
+  await manage('show', { id: ids[0] })
+  assert.deepEqual((await stage()).questions.map((q) => q.id), [ids[0]])
+  await manage('answer', { id: ids[1], value: true })
+  assert.equal((await stage()).room.selected, ids[0])
+  await manage('answer', { id: ids[0], value: true })
+  const back = await stage()
+  assert.equal(back.room.selected, null)
+  assert.deepEqual(back.questions.map((q) => q.id), ids.slice(2, 6).reverse())
+  await manage('screen', { mode: 'join' })
+  assert.deepEqual((await stage()).questions, [])
+  assert.equal((await stage()).room.rotateFrom, null)
 })

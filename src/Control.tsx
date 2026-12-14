@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
+  ChevronLeft,
+  ChevronRight,
   Check,
   CheckCheck,
   Download,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react'
 import { explain, manage, useRoom, type Question, type Snapshot } from './api'
 import { Back, Loading, Modal, Offline, RoomCode, Share, Status, time, toast } from './shared'
+import { useStageList } from './useStageList'
 import { Editor } from './Admin'
 
 const stateLabel = (q: Question) =>
@@ -47,6 +50,7 @@ function download({ questions, room }: Snapshot) {
 }
 export function Control({ code, head, denied }: { code: string; head: ReactNode; denied: () => void }) {
   const { data, error, retrying, reload } = useRoom(code, 'admin')
+  const list = useStageList(data)
   const [editing, setEditing] = useState(false),
     [pending, setPending] = useState(false)
   const [deleting, setDeleting] = useState<Question | 'room' | null>(null)
@@ -89,6 +93,9 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
     } finally {
       setPending(false)
     }
+  }
+  function showList(page = 0, order = room.listSort ?? 'votes', auto = !!room.rotateFrom) {
+    void run('screen', { mode: 'list', page, sort: order, auto })
   }
   function remove(target: Question | 'room') {
     setConfirm('')
@@ -147,18 +154,61 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         <p className="footnote">
           질문 작성 {authors}대 · 공감 참여 {voters}대 · 누적 참여는 브라우저 기준입니다.
         </p>
-        {selected && (
-          <div className="on-air row">
-            <Monitor />
-            <div className="grow">
-              <b>발표 중</b>
-              <p>{selected.body}</p>
+        <section className="panel screen-controls" aria-label="발표 화면 설정">
+          <div className="row spread">
+            <b>발표 화면</b>
+            <div className="segment">
+              <button disabled={pending} aria-pressed={!selected && !list.active}
+                onClick={() => void run('screen', { mode: 'join' })}>참여 안내</button>
+              <button disabled={pending} aria-pressed={list.active}
+                onClick={() => showList()}>질문 목록</button>
             </div>
-            <button className="soft small" disabled={pending} onClick={() => void run('clear')}>
-              표시 해제
-            </button>
           </div>
-        )}
+          {list.active && (
+            <div className="row spread screen-tools">
+              {room.voting ? (
+                <div className="segment">
+                  <button disabled={pending} aria-pressed={list.popular}
+                    onClick={() => showList(0, 'votes')}>공감순</button>
+                  <button disabled={pending} aria-pressed={!list.popular}
+                    onClick={() => showList(0, 'latest')}>최신순</button>
+                </div>
+              ) : <span>최신순</span>}
+              <div className="row">
+                <button className="circle" aria-label="발표 이전 페이지" disabled={pending || list.pages === 1}
+                  onClick={() => showList((list.page + list.pages - 1) % list.pages)}>
+                  <ChevronLeft />
+                </button>
+                <span>{list.page + 1} / {list.pages}</span>
+                <button className="circle" aria-label="발표 다음 페이지" disabled={pending || list.pages === 1}
+                  onClick={() => showList((list.page + 1) % list.pages)}>
+                  <ChevronRight />
+                </button>
+              </div>
+              <label className="row">
+                <input type="checkbox" checked={!!room.rotateFrom} disabled={pending}
+                  onChange={(e) => showList(list.page, room.listSort, e.target.checked)} />
+                10초마다 자동 넘김
+              </label>
+            </div>
+          )}
+          {selected && (
+            <div className="on-air row">
+              <Monitor />
+              <div className="grow">
+                <b>발표 중</b>
+                <p>{selected.body}</p>
+              </div>
+              {!selected.answered && (
+                <button className="primary small" disabled={pending}
+                  onClick={() => void run('answer', { id: selected.id, value: true })}>답변 완료</button>
+              )}
+              <button className="soft small" disabled={pending} onClick={() => void run('clear')}>
+                표시 해제
+              </button>
+            </div>
+          )}
+        </section>
         <div className="row spread list-title">
           <h2>질문 관리</h2>
           <button className="plain" onClick={() => download(data)} disabled={!questions.length}>

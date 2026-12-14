@@ -9,7 +9,16 @@ export type Settings = {
   cooldown: number
   opened: boolean
 }
-export type Room = Settings & { code: string; instance: string; selected: number | null; created: string }
+export type Room = Settings & {
+  code: string
+  instance: string
+  selected: number | null
+  created: string
+  listMode: boolean
+  listSort: 'votes' | 'latest'
+  listPage: number
+  rotateFrom: string | null
+}
 export type Summary = Room & { visitors: number; count: number; pending: number }
 export type Question = {
   id: number
