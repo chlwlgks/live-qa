@@ -1282,13 +1282,14 @@ select {
   border-radius: 2em;
 }
 @media (hover: hover) {
-  .primary:not(:disabled):hover {
+  .primary:not(.enter):not(:disabled):hover {
     background: #0358d7;
     box-shadow: 0 3px 9px #0669ef25;
   }
   .enter:not(:disabled):hover {
-    background: linear-gradient(174deg, #1585ff, #0568ec);
-    box-shadow: 0 6px 16px #007aff30, inset 0 0 0 40px #00349314;
+    box-shadow:
+      0 6px 16px #007aff30,
+      inset 0 1px #ffffff33;
   }
   .segment button[aria-pressed='false']:not(:disabled):hover,
   .tabs button[aria-pressed='false']:hover {
