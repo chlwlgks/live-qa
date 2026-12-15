@@ -1,10 +1,31 @@
-<svg viewBox="0 0 300 206" width="300" height="206" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg id="still" viewBox="0 0 300 206" width="300" height="206" fill="none" xmlns="http://www.w3.org/2000/svg">
  <style>
+   #still:target * { animation: none !important; }
    @media (prefers-reduced-motion: no-preference) {
-     .dots circle { animation: reply 640ms ease-in-out 380ms 2; }
-     .dots circle:nth-child(2) { animation-delay: 480ms; }
-     .dots circle:nth-child(3) { animation-delay: 580ms; }
-     @keyframes reply { 42% { transform: translateY(-5px); } 84% { transform: translateY(0); } }
+     .ask, .answer, .satellites circle, .shadow {
+       transform-box: fill-box;
+       transform-origin: center;
+       animation: arrive 640ms cubic-bezier(.2,.75,.26,1) backwards;
+     }
+     .ask { --tilt: -7deg; }
+     .answer { --tilt: 8deg; animation-delay: 105ms; }
+     .satellites circle { animation: twinkle 450ms 230ms ease-out backwards; }
+     .satellites circle + circle { animation-delay: 315ms; }
+     .shadow { animation: ground 550ms ease-out backwards; }
+     .dots circle { animation: reply 710ms ease-in-out 480ms 2; }
+     .dots circle:nth-child(2) { animation-delay: 580ms; }
+     .dots circle:nth-child(3) { animation-delay: 680ms; }
+     @keyframes arrive {
+       from { opacity: 0; transform: translateY(13px) rotate(var(--tilt)) scale(.78); }
+       58% { opacity: 1; transform: translateY(-3px) rotate(0deg) scale(1.018); }
+       to { transform: translateY(0) rotate(0deg) scale(1); }
+     }
+     @keyframes twinkle {
+       from { opacity: 0; transform: scale(.25); }
+       65% { transform: scale(1.12); }
+     }
+     @keyframes ground { from { opacity: 0; transform: scaleX(.5); } }
+     @keyframes reply { 38% { transform: translateY(-5px); } 76% { transform: translateY(0); } }
    }
  </style>
  <defs>
@@ -21,20 +42,20 @@
   <path id="big" d="M92 77C92 36 123 12 172 12S253 39 253 78C253 98 243 114 226 126Q225 136 235 148C238 153 234 157 228 156Q205 152 189 141C132 150 92 121 92 77Z"/>
   <path id="small" d="M51 121C51 91 75 73 111 73S171 92 171 121C171 151 144 172 104 168Q94 177 71 181C65 182 64 178 67 174Q74 165 74 158Q51 146 51 121Z"/>
  </defs>
- <ellipse cx="151" cy="182" rx="76" ry="5" fill="#3268dd" opacity=".16" filter="url(#soft)"/>
- <g transform="rotate(7 174 78)" filter="url(#shade)">
+ <ellipse class="shadow" cx="151" cy="182" rx="76" ry="5" fill="#3268dd" opacity=".16" filter="url(#soft)"/>
+ <g class="ask"><g transform="rotate(7 174 78)" filter="url(#shade)">
    <use href="#big" fill="url(#blue)" stroke="url(#edge)" stroke-width="1.6"/>
    <path d="M109 48Q129 15 182 19" stroke="white" opacity=".24" stroke-width="6" stroke-linecap="round" filter="url(#soft)"/>
    <g filter="url(#tiny)">
      <path d="M153 58C154 37 195 36 195 58C195 76 174 74 174 87" stroke="url(#silver)" stroke-linecap="round" stroke-width="14"/>
      <circle cx="174" cy="108" r="8" fill="url(#silver)"/>
    </g>
- </g>
- <g transform="translate(-14 5) rotate(-9 110 123)" filter="url(#shade)">
+ </g></g>
+ <g class="answer"><g transform="translate(-14 5) rotate(-9 110 123)" filter="url(#shade)">
    <use href="#small" fill="url(#pearl)" stroke="white" stroke-width="1.5"/>
    <g class="dots" fill="url(#dot)" filter="url(#tiny)">
      <circle cx="86" cy="121" r="8.5"/><circle cx="111" cy="121" r="8.5"/><circle cx="136" cy="121" r="8.5"/>
    </g>
- </g>
- <g filter="url(#tiny)"><circle cx="60" cy="53" r="9" fill="url(#dot)"/><circle cx="259" cy="125" r="6" fill="url(#pearl)"/></g>
+ </g></g>
+ <g class="satellites" filter="url(#tiny)"><circle cx="60" cy="53" r="9" fill="url(#dot)"/><circle cx="259" cy="125" r="6" fill="url(#pearl)"/></g>
 </svg>

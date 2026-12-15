@@ -1,10 +1,56 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, createRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CheckCheck, Maximize, Minimize, ThumbsUp } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { useQuestionMotion } from './useQuestionMotion'
+import { QuestionList } from './QuestionList'
 import { useStageList } from './useStageList'
 import { useRoom } from './api'
-import { Brand, Loading, Offline, Status, homeUrl, niceCode, roomUrl } from './shared'
+import { animate } from './motion'
+import { Brand, LiveCount, Loading, Offline, Status, homeUrl, niceCode, roomUrl } from './shared'
+
+type CodeProps = { code: string; mode: 'join' | 'list' | 'question' }
+
+// Move the QR image independently so the question is fitted just once at its final width.
+class StageCode extends Component<CodeProps> {
+  private qr = createRef<HTMLDivElement>()
+  private motion?: Animation
+
+  getSnapshotBeforeUpdate(prev: CodeProps) {
+    return prev.mode === this.props.mode ? null : this.qr.current!.getBoundingClientRect()
+  }
+
+  componentDidUpdate(_prev: CodeProps, _state: unknown, before: DOMRect | null) {
+    const qr = this.qr.current
+    if (!before || !qr) return
+    this.motion?.cancel()
+    const after = qr.getBoundingClientRect()
+    const x = before.left - after.left
+    const y = before.top - after.top
+    if (!after.width || (!x && !y && before.width === after.width)) return
+    this.motion = animate(
+      qr,
+      [{ transform: `translate(${x}px, ${y}px) scale(${before.width / after.width})` }, { transform: 'none' }],
+      480,
+    )
+  }
+
+  render() {
+    const { code, mode } = this.props
+    return (
+      <aside>
+        <div className="project-qr" ref={this.qr}>
+          <QRCodeSVG
+            size={600}
+            level="M"
+            marginSize={4}
+            value={roomUrl(code)}
+            title="질문방 참여 QR 코드"
+          />
+        </div>
+        {mode !== 'join' && <b>{niceCode(code)}</b>}
+      </aside>
+    )
+  }
+}
 
 function BigText({ body }: { body: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -36,7 +82,6 @@ function BigText({ body }: { body: string }) {
 export function Stage({ code }: { code: string }) {
   const { data, error, retrying, reload } = useRoom(code, 'stage')
   const list = useStageList(data)
-  const rows = useQuestionMotion<HTMLOListElement>(list.rows)
   const [fullError, setFullError] = useState(false)
   const [full, setFull] = useState(false)
   useEffect(() => {
@@ -56,6 +101,7 @@ export function Stage({ code }: { code: string }) {
   if (!data) return <Loading error={error} reload={reload} />
   const { room, questions } = data
   const q = questions.find((item) => item.id === room.selected)
+  const mode = list.active ? 'list' : q ? 'question' : 'join'
   return (
     <main className={'stage' + (list.active ? ' showing listing' : q ? ' showing' : '')}>
       <div className="row spread stage-head">
@@ -77,28 +123,28 @@ export function Stage({ code }: { code: string }) {
       {retrying && <Offline retry={reload} />}
       <div className="projection">
         <div className="projection-main">
-          <h1>{room.title}</h1>
+          <h1 key={mode}>{room.title}</h1>
           {list.active ? (
             <>
               <div className="row spread list-summary">
-                <strong>미답변 질문 {list.count}개</strong>
+                <strong>미답변 질문 <LiveCount value={list.count} />개</strong>
                 <span>{list.popular ? '공감순' : '최신순'}</span>
               </div>
-              <ol className="stage-list" ref={rows} start={list.first + 1}>
+              <QuestionList items={list.rows} start={list.first + 1}>
                 {list.rows.map((item, i) => (
                   <li key={item.id}>
                     <b>{String(list.first + i + 1).padStart(2, '0')}</b>
                     <p>{item.body}</p>
-                    {room.voting && <span><ThumbsUp />{item.votes}</span>}
+                    {room.voting && <span><ThumbsUp /><LiveCount value={item.votes} /></span>}
                   </li>
                 ))}
-              </ol>
+              </QuestionList>
               {!list.count && (
                 <div className="stage-empty">
                   {room.opened ? 'QR 코드를 스캔해 질문을 남겨 주세요.' : '남은 질문이 없습니다.'}
                 </div>
               )}
-              {list.pages > 1 && <div className="stage-page">{list.page + 1} / {list.pages}</div>}
+              {list.pages > 1 && <div className="stage-page"><LiveCount value={list.page + 1} /> / {list.pages}</div>}
             </>
           ) : q ? (
             <>
@@ -107,7 +153,7 @@ export function Stage({ code }: { code: string }) {
                 {room.voting && (
                   <span>
                     <ThumbsUp />
-                    {q.votes}
+                    <LiveCount value={q.votes} />
                   </span>
                 )}
                 {q.answered && (
@@ -125,18 +171,7 @@ export function Stage({ code }: { code: string }) {
             </>
           )}
         </div>
-        <aside>
-          <div className="project-qr">
-            <QRCodeSVG
-              size={600}
-              level="M"
-              marginSize={4}
-              value={roomUrl(code)}
-              title="질문방 참여 QR 코드"
-            />
-          </div>
-          {(q || list.active) && <b>{niceCode(code)}</b>}
-        </aside>
+        <StageCode code={code} mode={mode} />
       </div>
       <div className="stage-url">{homeUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</div>
     </main>

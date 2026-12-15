@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Home } from './Home'
 import { Audience } from './Audience'
 import { Loading } from './shared'
+import { reducedMotion } from './motion'
 import './style.css'
 
 const Admin = lazy(() => import('./Admin').then((m) => ({ default: m.Admin })))
@@ -12,12 +13,11 @@ function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => {
     // CSS stops automatically, but an in-flight Web Animation keeps playing.
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     function stopMotion() {
-      if (reduced.matches) document.getAnimations?.().forEach((motion) => motion.cancel())
+      if (reducedMotion.matches) document.getAnimations?.().forEach((motion) => motion.cancel())
     }
-    reduced.addEventListener('change', stopMotion)
-    return () => reduced.removeEventListener('change', stopMotion)
+    reducedMotion.addEventListener('change', stopMotion)
+    return () => reducedMotion.removeEventListener('change', stopMotion)
   }, [])
   useEffect(() => {
     function change() {

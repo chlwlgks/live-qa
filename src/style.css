@@ -377,16 +377,18 @@ dialog {
   line-height: 1.32;
 }
 .digits {
+  --gap: 9px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 9px;
+  gap: var(--gap);
   position: relative;
   margin: 36px 0 18px;
+  border-radius: 15px;
 }
-.digits span {
+.digits > span {
   display: grid;
   place-items: center;
-  border-radius: 15px;
+  border-radius: inherit;
   height: 70px;
   background: white;
   box-shadow:
@@ -405,17 +407,30 @@ dialog {
   border-radius: 4px;
   transition: width 180ms, height 200ms var(--ease-out), background-color 180ms;
 }
-.digits .active {
+/* One focus ring follows the caret across the six grid cells. */
+.digits::after {
+  content: '';
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  translate: calc(var(--slot) * (100% + var(--gap))) 0;
+  opacity: 0;
   box-shadow:
     inset 0 0 0 2px #1981ff,
     0 0 0 4px #007aff12;
+  transition: translate 230ms var(--ease-out), opacity 150ms;
 }
-.digits .active.blank:before {
+.digits:focus-within:not(.invalid)::after {
+  opacity: 1;
+}
+.digits:focus-within .active.blank:before {
   background: var(--blue);
   width: 2px;
   height: 28px;
 }
-.digits.invalid span {
+.digits.invalid > span {
   box-shadow: inset 0 0 0 1px #ed8989;
 }
 .digits input {
@@ -432,7 +447,18 @@ dialog {
   letter-spacing: 1.86em;
 }
 .join-box .error {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms var(--ease-out), margin 260ms var(--ease-out), opacity 180ms;
+}
+.join-box .error > span {
+  overflow: hidden;
+}
+.join-box .error[aria-hidden='false'] {
+  grid-template-rows: 1fr;
   margin: -5px 0 14px;
+  opacity: 1;
 }
 .enter {
   min-height: 58px;
@@ -757,26 +783,21 @@ select {
 .tabs button[aria-pressed='true'] span {
   color: var(--blue);
 }
-.question-bar .tabs button {
+.question-bar .tabs {
   position: relative;
 }
-.question-bar .tabs button::after {
+.question-bar .tabs::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
+  bottom: 0;
+  left: 0;
+  width: var(--width);
   height: 2px;
   border-radius: 2px;
   background: var(--blue);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 200ms var(--ease-out);
-}
-.question-bar .tabs button:last-child::after {
-  transform-origin: left;
-}
-.question-bar .tabs button[aria-pressed='true']::after {
-  transform: scaleX(1);
-  transition: transform 300ms 60ms var(--ease-out);
+  pointer-events: none;
+  transform: translateX(var(--left));
+  transition: transform 340ms var(--glide), width 300ms var(--ease-out);
 }
 .segment {
   display: grid;
@@ -1214,6 +1235,7 @@ select {
   text-align: center;
 }
 .project-qr {
+  transform-origin: top left;
   background: white;
   border-radius: 2vw;
   box-shadow: 0 12px 64px #1b509b14;
@@ -1268,7 +1290,7 @@ select {
   font-weight: 600;
   color: var(--blue);
 }
-.stage-meta span {
+.stage-meta > span {
   display: flex;
   align-items: center;
   gap: 0.4em;
@@ -1359,13 +1381,13 @@ select {
     margin-bottom: 16px;
   }
   .digits {
-    gap: 7px;
+    --gap: 7px;
     margin: 30px 0 16px;
+    border-radius: 13px;
   }
-  .digits span {
+  .digits > span {
     height: clamp(51px, 15vw, 64px);
     font-size: 28px;
-    border-radius: 13px;
   }
   .enter {
     min-height: 54px;
@@ -1634,6 +1656,10 @@ select {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* SVG images can have a different motion preference from the host document. */
+  .bubbles, .intro img {
+    content: url('/bubbles.svg#still');
+  }
   *,
   *::before,
   *::after,
@@ -1688,7 +1714,7 @@ select {
   font-size: min(2.4vw, 4vh);
   margin-bottom: 1.5vh;
 }
-.list-summary span,
+.list-summary > span,
 .stage-page {
   color: var(--muted);
   font-size: min(1.7vw, 3vh);
@@ -1724,7 +1750,7 @@ select {
   overflow: hidden;
 }
 .stage-list b,
-.stage-list span {
+.stage-list li > span {
   font-size: 0.85em;
   color: var(--blue);
   display: flex;
@@ -1755,7 +1781,7 @@ select {
   .stage-list {
     font-size: min(4vw, 2.4vh);
   }
-  .list-summary span,
+  .list-summary > span,
   .stage-page {
     font-size: 3.5vw;
   }
@@ -1777,9 +1803,10 @@ select {
 @keyframes appear {
   from { opacity: 0; }
 }
-@keyframes pop {
-  from { scale: 0.95; }
-  58% { scale: 1.025; }
+@keyframes digit-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.82); }
+  62% { opacity: 1; transform: translateY(-1px) scale(1.04); }
+  to { transform: translateY(0) scale(1); }
 }
 @keyframes draw-check {
   from { stroke-dashoffset: 26; }
@@ -1788,14 +1815,6 @@ select {
 @keyframes nudge {
   25%, 75% { translate: -3px 0; }
   50% { translate: 3px 0; }
-}
-@keyframes welcome {
-  from {
-    opacity: 0;
-    translate: 0 13px;
-    scale: 0.94;
-  }
-  66% { translate: 0 -2px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1828,20 +1847,23 @@ select {
     stroke-dasharray: 26;
     animation: draw-check 300ms var(--ease-out);
   }
-  .bubbles {
-    animation: welcome 640ms var(--ease-out);
-  }
-  .join-box h1, .join-box form, .login, .narrow, .dash-title, .room-heading {
+  .join-box h1, .digits > span, .enter, .login, .narrow, .dash-title, .room-heading {
     animation: rise 420ms var(--ease-out) backwards;
   }
   .join-box h1 {
-    animation-delay: 65ms;
+    animation-delay: 70ms;
   }
-  .join-box form {
-    animation-delay: 120ms;
+  .digits > span { animation-delay: 115ms; }
+  .digits > span:nth-child(2) { animation-delay: 135ms; }
+  .digits > span:nth-child(3) { animation-delay: 155ms; }
+  .digits > span:nth-child(4) { animation-delay: 175ms; }
+  .digits > span:nth-child(5) { animation-delay: 195ms; }
+  .digits > span:nth-child(6) { animation-delay: 215ms; }
+  .enter {
+    animation-delay: 235ms;
   }
-  .digits span:not(.blank) {
-    animation: pop 280ms ease-in-out;
+  .digits > span > span {
+    animation: digit-in 260ms var(--ease-out);
   }
   .vote svg {
     transform-origin: center 75%;
@@ -1878,7 +1900,7 @@ select {
     }
   }
 
-  .error, .offline, .empty, .summary, .actions, .stats,
+  .error:not(.join-box .error), .offline, .empty, .summary, .actions, .stats,
   .screen-controls, .screen-tools, .on-air, .composer, .closed,
   .question-bar, .list-title, .tools, .filters, .footnote {
     animation: rise 360ms var(--ease-out) backwards;
@@ -1889,7 +1911,7 @@ select {
   .question-bar, .screen-controls {
     animation-delay: 95ms;
   }
-  .stack, .room-grid {
+  .room-grid {
     animation: appear 280ms var(--ease-out) 115ms backwards;
   }
   .question, .admin-q {
@@ -1902,7 +1924,10 @@ select {
   .big-text, .big-code, .stage-empty {
     animation: rise 420ms var(--ease-out) backwards;
   }
-  .projection h1, .stage-meta span, .list-summary, .stage-page {
+  .projection aside b {
+    animation: rise 360ms var(--ease-out) 135ms backwards;
+  }
+  .projection h1, .stage-meta > span, .list-summary, .stage-page {
     animation: appear 260ms ease-out;
   }
 }

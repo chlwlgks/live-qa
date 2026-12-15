@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   CheckCheck,
   Clock3,
@@ -10,7 +10,7 @@ import {
 import { explain, useRoom, write, type Question } from './api'
 import { Header, LiveCount, Loading, Offline, RoomCode, Share, Status, time } from './shared'
 import { SortChips } from './SortChips'
-import { useQuestionMotion } from './useQuestionMotion'
+import { QuestionList } from './QuestionList'
 
 export function Audience({ code }: { code: string }) {
   const { data, error, retrying, reload } = useRoom(code, 'audience')
@@ -23,6 +23,21 @@ export function Audience({ code }: { code: string }) {
   const [mine, setMine] = useState(false)
   const [popular, setPopular] = useState(true)
   const [warning, setWarning] = useState('')
+  const tabs = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const group = tabs.current
+    if (!group) return
+    const active = group.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!
+    const align = () => {
+      group.style.setProperty('--left', active.offsetLeft + 'px')
+      group.style.setProperty('--width', active.offsetWidth + 'px')
+    }
+    align()
+    // The counts can change the width of either tab while the room is open.
+    const observer = new ResizeObserver(align)
+    for (const button of group.children) observer.observe(button)
+    return () => observer.disconnect()
+  }, [mine, !!data])
   useEffect(() => {
     if (!until) return
     function tick() {
@@ -38,7 +53,6 @@ export function Audience({ code }: { code: string }) {
   const filtered = questions
     .filter((q) => (mine ? q.mine : q.state === 'published'))
     .sort((a, b) => (popular && data?.room.voting ? b.votes - a.votes : 0) || b.id - a.id)
-  const stack = useQuestionMotion(filtered)
   if (!data) return <Loading error={error} reload={reload} />
   const { room } = data
   const visible = countVisible(questions)
@@ -143,17 +157,17 @@ export function Audience({ code }: { code: string }) {
           <p className="footnote">관리자가 승인한 질문만 공개됩니다.</p>
         )}
         <div className="row spread question-bar">
-          <div className="tabs" role="group" aria-label="질문 범위">
+          <div className="tabs" role="group" aria-label="질문 범위" ref={tabs}>
             <button aria-pressed={!mine} onClick={() => setMine(false)}>
-              전체 질문 <span>{visible}</span>
+              전체 질문 <LiveCount value={visible} />
             </button>
             <button aria-pressed={mine} onClick={() => setMine(true)}>
-              내 질문 <span>{questions.filter((q) => q.mine).length}</span>
+              내 질문 <LiveCount value={questions.filter((q) => q.mine).length} />
             </button>
           </div>
           {room.voting && <SortChips popular={popular} onChange={setPopular} />}
         </div>
-        <div className="stack" ref={stack}>
+        <QuestionList items={filtered}>
           {filtered.map((q) => (
             <article className={'panel question' + (q.answered ? ' answered' : '')} key={q.id}>
               <div className="grow">
@@ -197,7 +211,7 @@ export function Audience({ code }: { code: string }) {
               {room.opened && <p>궁금한 점을 익명으로 남겨 보세요.</p>}
             </div>
           )}
-        </div>
+        </QuestionList>
       </main>
     </>
   )

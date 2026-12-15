@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { QRCodeCanvas } from 'qrcode.react'
 import { explain, type Room } from './api'
+import { animate } from './motion'
 
 export const homeUrl = location.href.split(/[?#]/)[0]
 export const roomUrl = (code: string) => homeUrl + '#/room/' + code
@@ -26,12 +27,13 @@ export function LiveCount({ value }: { value: number }) {
   useLayoutEffect(() => {
     const delta = value - previous.current
     previous.current = value
-    if (!delta || !ref.current?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const motion = ref.current.animate(
+    if (!delta || !ref.current) return
+    const motion = animate(
+      ref.current,
       [{ transform: `translateY(${delta > 0 ? 4 : -4}px)`, opacity: 0.55 }, { transform: 'none', opacity: 1 }],
-      { duration: 240, easing: 'ease-out' },
+      240,
     )
-    return () => motion.cancel()
+    return () => motion?.cancel()
   }, [value])
   return <span className="live-count" ref={ref}>{value}</span>
 }

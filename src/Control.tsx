@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronDown,
   ChevronLeft,
@@ -22,7 +22,8 @@ import { explain, manage, useRoom, type Question, type Snapshot } from './api'
 import { Back, LiveCount, Loading, Modal, Offline, RoomCode, Share, Status, time } from './shared'
 import { useStageList } from './useStageList'
 import { SortChips } from './SortChips'
-import { useQuestionMotion } from './useQuestionMotion'
+import { QuestionList } from './QuestionList'
+import { animate } from './motion'
 import { Editor } from './Admin'
 
 const stateLabel = (q: Question) =>
@@ -62,6 +63,26 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
   const [term, setTerm] = useState(''),
     [filter, setFilter] = useState('전체'),
     [sort, setSort] = useState('최신순')
+  const controls = useRef<HTMLElement>(null)
+  const previousSize = useRef<DOMRect>(null)
+  useLayoutEffect(() => {
+    const panel = controls.current
+    if (!panel) return
+    const before = previousSize.current
+    const after = panel.getBoundingClientRect()
+    previousSize.current = after
+    if (!before || before.width !== after.width || before.height === after.height) return
+    const motion = animate(
+      panel,
+      [{ height: before.height + 'px', overflow: 'clip' }, { height: after.height + 'px', overflow: 'clip' }],
+      320,
+    )
+    if (!motion) return
+    return () => {
+      if (motion.playState === 'running') previousSize.current = panel.getBoundingClientRect()
+      motion.cancel()
+    }
+  }, [list.active, data?.room.selected])
   useEffect(() => {
     if (error === 'ADMIN_REQUIRED') denied()
   }, [error, denied])
@@ -71,7 +92,6 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
   const visible = questions
     .filter((q) => matches(q, filter) && q.body.toLowerCase().includes(term.trim().toLowerCase()))
     .sort((a, b) => (sort === '공감순' ? b.votes - a.votes : 0) || b.id - a.id)
-  const stack = useQuestionMotion(visible)
   if (!data) return <Loading error={error} reload={reload} back="#/admin" />
   const { room, visitors, authors, voters } = data
   const selected = questions.find((q) => q.id === room.selected)
@@ -159,7 +179,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         <p className="footnote">
           질문 작성 {authors}대 · 공감 참여 {voters}대 · 누적 참여는 브라우저 기준입니다.
         </p>
-        <section className="panel screen-controls" aria-label="발표 화면 설정">
+        <section className="panel screen-controls" aria-label="발표 화면 설정" ref={controls}>
           <div className="row spread">
             <b>발표 화면</b>
             <div className="segment" role="group" aria-label="발표 화면 모드">
@@ -242,11 +262,11 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         <div className="tabs filters" role="group" aria-label="질문 상태">
           {filters.map((f) => (
             <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f} <span>{questions.filter((q) => matches(q, f)).length}</span>
+              {f} <LiveCount value={questions.filter((q) => matches(q, f)).length} />
             </button>
           ))}
         </div>
-        <div className="stack" ref={stack}>
+        <QuestionList items={visible}>
           {visible.map((q) => {
             const live = q.id === room.selected,
               published = q.state === 'published'
@@ -264,7 +284,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
                   <time dateTime={q.created}>{time(q.created)}</time>
                   <span className="row">
                     <ThumbsUp />
-                    {q.votes}
+                    <LiveCount value={q.votes} />
                   </span>
                 </div>
                 <p className="body">{q.body}</p>
@@ -334,7 +354,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
               </p>
             </div>
           )}
-        </div>
+        </QuestionList>
         <div className="bottom-row">
           <button className="plain danger" onClick={() => remove('room')}>
             <Trash2 />
