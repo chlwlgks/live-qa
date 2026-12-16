@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   ChevronRight,
+  Copy,
   Eye,
   EyeOff,
   KeyRound,
@@ -189,7 +190,7 @@ export function Admin({ code }: { code?: string }) {
 
 function RoomList({ head, denied }: { head: ReactNode; denied: () => void }) {
   const [list, setList] = useState<Summary[]>()
-  const [create, setCreate] = useState(false),
+  const [create, setCreate] = useState<'new' | Room | null>(null),
     [error, setError] = useState('')
   useEffect(() => {
     let ended = false,
@@ -225,7 +226,7 @@ function RoomList({ head, denied }: { head: ReactNode; denied: () => void }) {
       <main className="shell dashboard">
         <div className="row spread dash-title">
           <h1>내 질문방</h1>
-          <button className="primary" onClick={() => setCreate(true)}>
+          <button className="primary" onClick={() => setCreate('new')}>
             <Plus />
             질문방 만들기
           </button>
@@ -265,12 +266,20 @@ function RoomList({ head, denied }: { head: ReactNode; denied: () => void }) {
               </a>
               <div className="row spread">
                 <RoomCode code={room.code} />
-                <Share room={room} />
+                <div className="row">
+                  <button className="soft small" onClick={() => setCreate(room)}>
+                    <Copy />
+                    복제
+                  </button>
+                  <Share room={room} />
+                </div>
               </div>
             </article>
           ))}
         </div>
-        {create && <Editor close={() => setCreate(false)} />}
+        {create && (
+          <Editor source={create === 'new' ? undefined : create} close={() => setCreate(null)} />
+        )}
       </main>
     </>
   )
@@ -282,17 +291,26 @@ const defaults: Settings = {
   voting: true,
   opened: true,
 }
-export function Editor({ room, close, saved }: { room?: Room; close: () => void; saved?: () => void }) {
-  const [values, set] = useState<Settings>(
-    room
-      ? {
-          title: room.title,
-          moderated: room.moderated,
-          voting: room.voting,
-          opened: room.opened,
-        }
-      : defaults,
-  )
+const titleLimit = 60
+
+function copyTitle(title: string) {
+  const suffix = ' (복사본)'
+  const prefix = title.slice(0, titleLimit - suffix.length).replace(/[\uD800-\uDBFF]$/, '')
+  return prefix.trimEnd() + suffix
+}
+
+export function Editor({
+  room, source, close, saved,
+}: {
+  room?: Room
+  source?: Room
+  close: () => void
+  saved?: () => void
+}) {
+  const [values, set] = useState<Settings>(() => {
+    const { title, moderated, voting, opened } = room ?? source ?? defaults
+    return { title: source ? copyTitle(title) : title, moderated, voting, opened }
+  })
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
   async function submit() {
@@ -327,7 +345,7 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
     )
   }
   return (
-    <Modal title={room ? '질문방 설정' : '새 질문방'} close={close}>
+    <Modal title={room ? '질문방 설정' : source ? '질문방 복제' : '새 질문방'} close={close}>
       <form
         className="form"
         onSubmit={(e) => {
@@ -335,6 +353,9 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
           void submit()
         }}
       >
+        {source && (
+          <p className="hint">설정만 복사하고 새 참여 코드를 발급합니다. 질문과 참여 기록은 복사되지 않습니다.</p>
+        )}
         <label>
           질문방 이름
           <input
@@ -342,7 +363,7 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
             placeholder="강의나 모임 이름"
             autoFocus
             required
-            maxLength={60}
+            maxLength={titleLimit}
             value={values.title}
             onChange={(e) => set({ ...values, title: e.target.value })}
           />
@@ -358,8 +379,8 @@ export function Editor({ room, close, saved }: { room?: Room; close: () => void;
           </p>
         )}
         <button className="primary wide" disabled={busy || !values.title.trim()}>
-          {room ? <Check /> : <Plus />}
-          {room ? '저장하기' : '질문방 만들기'}
+          {room ? <Check /> : source ? <Copy /> : <Plus />}
+          {room ? '저장하기' : source ? '복제하기' : '질문방 만들기'}
         </button>
       </form>
     </Modal>

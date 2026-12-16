@@ -987,6 +987,7 @@ select {
   color: #9aa4b2;
 }
 .summary > .row {
+  flex-wrap: wrap;
   background: #fcfcfd;
   border-top: 1px solid var(--line);
   padding: 14px 22px;
@@ -1530,6 +1531,14 @@ select {
   }
   .footnote {
     font-size: 12px;
+  }
+}
+@media (max-width: 395px), (min-width: 721px) and (max-width: 800px) {
+  .summary > .row {
+    padding-inline: 14px;
+  }
+  .summary .small {
+    padding-inline: 8px;
   }
 }
 @media (max-width: 395px) {
