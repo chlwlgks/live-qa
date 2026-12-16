@@ -307,6 +307,7 @@ export function Editor({
   close: () => void
   saved?: () => void
 }) {
+  const [includeQuestions, setIncludeQuestions] = useState(true)
   const [values, set] = useState<Settings>(() => {
     const { title, moderated, voting, opened } = room ?? source ?? defaults
     return { title: source ? copyTitle(title) : title, moderated, voting, opened }
@@ -317,7 +318,9 @@ export function Editor({
     if (busy || !values.title.trim()) return
     setBusy(true)
     try {
-      const result = await manage(room ? 'edit' : 'create', room || null, values)
+      const result = source && includeQuestions
+        ? await manage('duplicate', source, values)
+        : await manage(room ? 'edit' : 'create', room ?? null, values)
       if (!room) location.hash = '/admin/' + result.code
       else saved?.()
       close()
@@ -327,7 +330,7 @@ export function Editor({
       setBusy(false)
     }
   }
-  function toggle(id: 'moderated' | 'voting' | 'opened', title: string, hint: string) {
+  function toggle(id: 'moderated' | 'voting' | 'opened' | 'includeQuestions', title: string, hint: string) {
     return (
       <label className="toggle">
         <span>
@@ -338,8 +341,11 @@ export function Editor({
           type="checkbox"
           role="switch"
           aria-label={title}
-          checked={values[id]}
-          onChange={(e) => set({ ...values, [id]: e.target.checked })}
+          checked={id === 'includeQuestions' ? includeQuestions : values[id]}
+          onChange={(e) => {
+            if (id === 'includeQuestions') setIncludeQuestions(e.target.checked)
+            else set({ ...values, [id]: e.target.checked })
+          }}
         />
       </label>
     )
@@ -354,7 +360,7 @@ export function Editor({
         }}
       >
         {source && (
-          <p className="hint">설정만 복사하고 새 참여 코드를 발급합니다. 질문과 참여 기록은 복사되지 않습니다.</p>
+          <p className="hint">새 참여 코드가 발급되며 참여 기기 수는 0부터 시작합니다.</p>
         )}
         <label>
           질문방 이름
@@ -369,6 +375,7 @@ export function Editor({
           />
         </label>
         <div className="toggles">
+          {source && toggle('includeQuestions', '질문과 공감 수 복제', '승인 대기·숨김 질문과 답변 완료 상태도 그대로 복사합니다.')}
           {!room && toggle('opened', '바로 질문 받기', '끄면 나중에 관리 화면에서 ‘질문 받기’를 눌러 시작할 수 있어요.')}
           {toggle('moderated', '질문 사전 승인', '새 질문은 관리자가 승인한 후 공개됩니다.')}
           {toggle('voting', '공감 투표', '끄면 기존 투표 수는 보관되고 화면에서 숨겨집니다.')}
