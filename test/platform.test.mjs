@@ -212,7 +212,7 @@ test('동시 등록 시에도 3개까지만 허용하고 방별 한도 설정은
   assert.equal((await sync(a)).questions.length, 3)
 })
 
-test('질문방 복제는 질문 상태와 공감 수를 유지하고 참여 기록과 이후 변경을 분리한다', async () => {
+test('질문방 복제는 질문 상태를 유지하고 공감 수와 참여 기록을 초기화한다', async () => {
   const original = await create({ moderated: true })
   const key = token()
   await original.sync(key)
@@ -234,21 +234,22 @@ test('질문방 복제는 질문 상태와 공감 수를 유지하고 참여 기
   assert.equal(copy.room.moderated, true)
   assert.deepEqual([copy.visitors, copy.authors, copy.voters], [0, 0, 0])
   const content = ({ id, ...rest }) => rest
-  assert.deepEqual(copy.questions.map(content), before.questions.map(content))
+  assert.equal(before.questions.at(-1).votes, 1)
+  assert.deepEqual(copy.questions.map(content), before.questions.map(q => ({ ...content(q), votes: 0 })))
   const audience = await db.sync(code, key)
   assert.equal(audience.questions.length, 1)
   const question = audience.questions[0]
   assert.notEqual(question.id, id)
-  assert.deepEqual([question.mine, question.voted, question.votes], [false, false, 1])
+  assert.deepEqual([question.mine, question.voted, question.votes], [false, false, 0])
   const vote = (value) =>
     db.rpc('qa_write', [code, copy.room.instance, key, 'vote', { id: question.id, value }])
   await vote(false)
   await vote(true)
   await vote(true)
-  assert.equal((await db.stats(code)).questions.at(-1).votes, 2)
+  assert.equal((await db.stats(code)).questions.at(-1).votes, 1)
   await db.pool.query("update liveqa.visitors set voted=now()-interval '1 second' where room=$1", [code])
   await vote(false)
-  assert.equal((await db.stats(code)).questions.at(-1).votes, 1)
+  assert.equal((await db.stats(code)).questions.at(-1).votes, 0)
   await db.manage('delete', code, { instance: copy.room.instance, id: question.id })
   assert.deepEqual(await db.stats(original.code), before)
 })

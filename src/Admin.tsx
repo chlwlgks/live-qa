@@ -360,7 +360,7 @@ export function Editor({
         }}
       >
         {source && (
-          <p className="hint">새 참여 코드가 발급되며 참여 기기 수는 0부터 시작합니다.</p>
+          <p className="hint">새 참여 코드가 발급되며 참여 기기 수와 공감 수는 0부터 시작합니다.</p>
         )}
         <label>
           질문방 이름
@@ -375,10 +375,10 @@ export function Editor({
           />
         </label>
         <div className="toggles">
-          {source && toggle('includeQuestions', '질문과 공감 수 복제', '승인 대기·숨김 질문과 답변 완료 상태도 그대로 복사합니다.')}
+          {source && toggle('includeQuestions', '기존 질문 복제', '승인 대기·숨김 질문과 답변 완료 상태도 그대로 복사합니다.')}
           {!room && toggle('opened', '바로 질문 받기', '끄면 나중에 관리 화면에서 ‘질문 받기’를 눌러 시작할 수 있어요.')}
           {toggle('moderated', '질문 사전 승인', '새 질문은 관리자가 승인한 후 공개됩니다.')}
-          {toggle('voting', '공감 투표', '끄면 기존 투표 수는 보관되고 화면에서 숨겨집니다.')}
+          {toggle('voting', '공감 투표', room ? '끄면 기존 투표 수는 보관되고 화면에서 숨겨집니다.' : '참여자가 질문에 공감할 수 있습니다.')}
         </div>
         {error && (
           <p className="error" role="alert">
