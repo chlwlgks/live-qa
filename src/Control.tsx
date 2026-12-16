@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronDown,
   ChevronLeft,
@@ -26,13 +26,18 @@ import { QuestionList } from './QuestionList'
 import { animate } from './motion'
 import { Editor } from './Admin'
 
+const filters = ['전체', '승인 대기', '미답변', '답변 완료', '숨김'] as const
 const stateLabel = (q: Question) =>
   q.state === 'hidden' ? '숨김' : q.state === 'pending' ? '승인 대기' : q.answered ? '답변 완료' : '미답변'
 function download({ questions, room }: Snapshot) {
+  const timestamp = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: '2-digit', second: '2-digit',
+  })
   const rows = [
     ['등록 시간 (한국)', '질문', '공개 상태', '답변 완료', '공감 수'],
     ...questions.map((q) => [
-      new Date(q.created).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+      timestamp.format(new Date(q.created)),
       q.body,
       q.state === 'published' ? '공개' : stateLabel(q),
       q.answered ? '예' : '아니요',
@@ -86,16 +91,28 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
   useEffect(() => {
     if (error === 'ADMIN_REQUIRED') denied()
   }, [error, denied])
-  const questions = data?.questions ?? []
-  const filters = ['전체', '승인 대기', '미답변', '답변 완료', '숨김']
-  const matches = (q: Question, f: string) => f === '전체' || stateLabel(q) === f
-  const visible = questions
-    .filter((q) => matches(q, filter) && q.body.toLowerCase().includes(term.trim().toLowerCase()))
-    .sort((a, b) => (sort === '공감순' ? b.votes - a.votes : 0) || b.id - a.id)
+  const query = term.trim().toLowerCase()
+  const visible = useMemo(() => {
+    if (!data?.questions) return []
+    return data.questions
+      .filter(
+        (q) => (filter === '전체' || stateLabel(q) === filter) && (!query || q.body.toLowerCase().includes(query)),
+      )
+      .sort((a, b) => (sort === '공감순' ? b.votes - a.votes : 0) || b.id - a.id)
+  }, [data?.questions, filter, query, sort])
+  const { counts, totalVotes, answered } = useMemo(() => {
+    const counts = { 전체: data?.questions.length ?? 0, '승인 대기': 0, 미답변: 0, '답변 완료': 0, 숨김: 0 }
+    let totalVotes = 0, answered = 0
+    for (const q of data?.questions ?? []) {
+      counts[stateLabel(q)]++
+      totalVotes += q.votes
+      if (q.answered) answered++
+    }
+    return { counts, totalVotes, answered }
+  }, [data?.questions])
   if (!data) return <Loading error={error} reload={reload} back="#/admin" />
-  const { room, visitors, authors, voters } = data
+  const { room, questions, visitors, authors, voters } = data
   const selected = questions.find((q) => q.id === room.selected)
-  const totalVotes = questions.reduce((n, q) => n + q.votes, 0)
   async function run(action: string, args: Record<string, unknown> = {}) {
     if (pending) return
     setPending(true)
@@ -167,7 +184,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
           {([
             ['참여 기기', visitors],
             ['전체 질문', questions.length],
-            ['답변 완료', questions.filter((q) => q.answered).length],
+            ['답변 완료', answered],
             ['공감 수', totalVotes],
           ] as const).map(([label, n]) => (
             <div key={label}>
@@ -262,7 +279,7 @@ export function Control({ code, head, denied }: { code: string; head: ReactNode;
         <div className="tabs filters" role="group" aria-label="질문 상태">
           {filters.map((f) => (
             <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f} <LiveCount value={questions.filter((q) => matches(q, f)).length} />
+              {f} <LiveCount value={counts[f]} />
             </button>
           ))}
         </div>

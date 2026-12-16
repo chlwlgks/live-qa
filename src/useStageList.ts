@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Snapshot } from './api'
 
 const size = 5
@@ -8,11 +8,13 @@ export function useStageList(data?: Snapshot) {
   const room = data?.room
   const active = !!room?.listMode && room.selected == null
   const popular = !!room?.voting && room.listSort !== 'latest'
-  const items = active
-    ? data!.questions
-        .filter((q) => q.state === 'published' && !q.answered)
-        .sort((a, b) => (popular ? b.votes - a.votes : 0) || b.id - a.id)
-    : []
+  const questions = data?.questions
+  const items = useMemo(() => {
+    if (!active || !questions) return []
+    return questions
+      .filter((q) => q.state === 'published' && !q.answered)
+      .sort((a, b) => (popular ? b.votes - a.votes : 0) || b.id - a.id)
+  }, [active, questions, popular])
   const pages = Math.max(1, Math.ceil(items.length / size))
   // Both screens follow the same start time without writing a page change every ten seconds.
   const start = room?.rotateFrom && pages > 1 ? Date.parse(room.rotateFrom) : 0

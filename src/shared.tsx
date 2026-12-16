@@ -16,10 +16,10 @@ import { animate } from './motion'
 export const homeUrl = location.href.split(/[?#]/)[0]
 export const roomUrl = (code: string) => homeUrl + '#/room/' + code
 export const niceCode = (c: string) => c.slice(0, 3) + ' ' + c.slice(3)
-export const date = (s: string) =>
-  new Date(s).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' })
-export const time = (s: string) =>
-  new Date(s).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
+const dateFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' })
+const timeFormat = new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit' })
+export const date = (s: string) => dateFormat.format(new Date(s))
+export const time = (s: string) => timeFormat.format(new Date(s))
 
 export function LiveCount({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null)

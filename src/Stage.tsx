@@ -1,4 +1,4 @@
-import { Component, createRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PureComponent, createRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CheckCheck, Maximize, Minimize, ThumbsUp } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { QuestionList } from './QuestionList'
@@ -10,7 +10,7 @@ import { Brand, LiveCount, Loading, Offline, Status, homeUrl, niceCode, roomUrl 
 type CodeProps = { code: string; mode: 'join' | 'list' | 'question' }
 
 // Move the QR image independently so the question is fitted just once at its final width.
-class StageCode extends Component<CodeProps> {
+class StageCode extends PureComponent<CodeProps> {
   private qr = createRef<HTMLDivElement>()
   private motion?: Animation
 

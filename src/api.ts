@@ -207,7 +207,13 @@ export function useRoom(code: string, mode: Mode) {
         fails = 0
         setRetrying(false)
         setError('')
-        if (update.room || update.visitors !== undefined) {
+        // Admin polls also return counts when the room revision is unchanged.
+        const countsChanged =
+          update.visitors !== undefined &&
+          (update.visitors !== current?.visitors ||
+            update.authors !== current?.authors ||
+            update.voters !== current?.voters)
+        if (update.room || countsChanged) {
           current = merge(current, update)
           setData(current)
           subscribe(current.room)
